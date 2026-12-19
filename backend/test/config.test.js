@@ -22,3 +22,14 @@ test("environment configuration validates required admin credentials", () => {
 test("environment configuration reports missing admin credentials", () => {
   assert.throws(() => loadEnv({}), (error) => error.code === "INVALID_ENV" && error.issues.some((issue) => issue.path.includes("SUPER_ADMIN_EMAIL")));
 });
+test("production normalizes origin slashes and identifies the invalid variable", () => {
+  const env = { ...valid, NODE_ENV: "production", CLIENT_ORIGIN: "https://servora.invalid/",
+    CLERK_SECRET_KEY: "test", BOOKING_OTP_SECRET: "a".repeat(64) };
+  assert.deepEqual(loadEnv(env).CLIENT_ORIGIN, ["https://servora.invalid"]);
+  for (const key of ["CLERK_AUTHORIZED_PARTIES", "CLIENT_ORIGIN"]) {
+    for (const value of ["http://localhost:5173", "https://servora.invalid/api", "*"]) {
+      assert.throws(() => loadEnv({ ...env, [key]: value }),
+        error => error.issues.some(issue => issue.path[0] === key));
+    }
+  }
+});

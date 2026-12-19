@@ -1,9 +1,9 @@
 const { z } = require("zod");
 
-const origin = z.string().refine((value) => {
+const origin = z.string().transform(value => value.replace(/\/$/, "")).refine((value) => {
   const url = URL.parse(value);
   return url && ["http:", "https:"].includes(url.protocol) && url.origin === value;
-}, "Use an HTTP(S) origin without a path or trailing slash");
+}, "Use an HTTP(S) origin without a path");
 const originList = z.string().transform((value) => value.split(",").map((item) => item.trim())).pipe(z.array(origin).min(1));
 const originsSchema = originList.prefault("http://localhost:5173");
 
@@ -33,9 +33,10 @@ const schema = z.object({
     context.addIssue({ code: "custom", path: ["BOOKING_OTP_SECRET"], message: "Use a dedicated random booking secret of at least 32 characters" });
   }
   if (!env.CLERK_SECRET_KEY?.trim()) context.addIssue({ code: "custom", path: ["CLERK_SECRET_KEY"], message: "A Clerk backend key is required in production" });
-  const browserOrigins = env.CLERK_AUTHORIZED_PARTIES ?? env.CLIENT_ORIGIN;
-  if (![...browserOrigins, ...env.CLIENT_ORIGIN].every((value) => value.startsWith("https://"))) {
-    context.addIssue({ code: "custom", path: ["CLIENT_ORIGIN"], message: "Configure HTTPS origins for the production apps" });
+  for (const key of ["CLIENT_ORIGIN", "CLERK_AUTHORIZED_PARTIES"]) {
+    if (env[key]?.some(value => !value.startsWith("https://"))) {
+      context.addIssue({ code: "custom", path: [key], message: "Use comma-separated HTTPS origins in production" });
+    }
   }
 });
 

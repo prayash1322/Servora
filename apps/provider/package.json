@@ -9,9 +9,14 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@animate-ui/react": "^2.5.1",
+    "@base-ui/react": "^1.9.0",
     "@clerk/react": "^6.21.0",
+    "@hugeicons/core-free-icons": "^4.5.0",
+    "@hugeicons/react": "^1.1.11",
     "axios": "^1.22.0",
     "lucide-react": "^0.577.0",
+    "motion": "^15.0.2",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-loading-skeleton": "^3.5.0"
