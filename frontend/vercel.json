@@ -1,6 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "rewrites": [
+    { "source": "/sso-callback", "destination": "/index.html" },
     { "source": "/services", "destination": "/index.html" },
     { "source": "/services/:slug", "destination": "/index.html" },
     { "source": "/book/:serviceId", "destination": "/index.html" },

@@ -1,11 +1,8 @@
 import { AccessSkeleton } from '../../../packages/ui/Skeletons.jsx'
 import ThemeButton from '../../../packages/ui/ThemeButton.jsx'
-import { Checkbox } from '@animate-ui/react/primitives/base-ui/checkbox'
-import { AnimateUIProvider } from '@animate-ui/react/provider'
-import { Check } from 'lucide-react'
 import { lazy, startTransition, Suspense, useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
-import { ClerkProvider, UserButton, useAuth, useClerk } from '@clerk/react'
+import { ClerkProvider, UserButton, useAuth, AuthenticateWithRedirectCallback } from '@clerk/react'
 import { ClipboardCheck, LayoutDashboard, Wrench } from 'lucide-react'
 import wordmark from '../../admin/public/servora-wordmark.webp'
 import './styles.css'
@@ -15,35 +12,15 @@ const Workspace = lazy(() => import('./Workspace.jsx'))
 const portalViews = ['dashboard', 'jobs', 'verification']
 const activeView = () => portalViews.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'dashboard'
 
+const ServoraAuth = lazy(() => import('../../../packages/ui/ServoraAuth.jsx'))
+
 function ProviderAccess() {
-  const [registering, setRegistering] = useState(() => new URLSearchParams(location.search).has('register'))
-  const [accepted, setAccepted] = useState(false)
-  const clerk = useClerk()
   const web = (import.meta.env.VITE_STOREFRONT_URL || (import.meta.env.DEV ? location.protocol+'//'+location.hostname+':5173' : '')).replace(/\/$/, '')
-  function start() {
-    if (registering && !accepted) return
-    if (registering) clerk.openSignUp({ forceRedirectUrl: '/', signInForceRedirectUrl: '/' })
-    else clerk.openSignIn({ forceRedirectUrl: '/', signUpForceRedirectUrl: '/' })
-  }
   return <main className="workspace">
-    <section className="panel access" aria-labelledby="provider-access-title">
-      <h1 id="provider-access-title">{registering ? 'Create a provider account' : 'Provider sign-in'}</h1>
-      {registering && <AnimateUIProvider checkAnimation="draw">
-        <div className="provider-terms">
-          <Checkbox.Root className="provider-check" checked={accepted} onCheckedChange={setAccepted} aria-label="Accept terms and conditions">
-            <Checkbox.Indicator><Check size={16} strokeWidth={2.5} aria-hidden="true"/></Checkbox.Indicator>
-          </Checkbox.Root>
-          <span>I accept the <a href={web + '/terms'} target="_blank" rel="noreferrer">Terms and Conditions</a></span>
-        </div>
-      </AnimateUIProvider>}
-      <button type="button" className="primary" disabled={registering && !accepted} onClick={start}>
-        {registering ? 'Create account' : 'Sign in'}
-      </button>
-      <p>{registering ? 'Already registered? ' : 'New to Servora? '}
-        <button type="button" className="quiet" onClick={() => { setAccepted(false); setRegistering(!registering) }}>
-          {registering ? 'Sign in' : 'Create account'}
-        </button>
-      </p>
+    <section className="panel access" aria-label="Provider account">
+      <Suspense fallback={<AccessSkeleton/>}>
+        <ServoraAuth provider register={new URLSearchParams(location.search).has('register')} terms={web + '/terms'}/>
+      </Suspense>
     </section>
   </main>
 }
@@ -89,5 +66,5 @@ function Portal() {
 }
 
 createRoot(document.getElementById('root')).render(publishableKey
-  ? <ClerkProvider publishableKey={publishableKey} appearance={{ variables: { colorDanger: '#aa2436' } }}><Portal /></ClerkProvider>
+  ? <ClerkProvider publishableKey={publishableKey} appearance={{ variables: { colorDanger: '#aa2436' } }}>{location.pathname === '/sso-callback' ? <AuthenticateWithRedirectCallback transferable={sessionStorage.getItem('servora-auth-intent') === 'signup'}/> : <Portal />}</ClerkProvider>
   : <main className="workspace"><section className="panel access"><h1>Provider sign-in</h1><p role="alert">Clerk sign-in is unavailable.</p></section></main>)

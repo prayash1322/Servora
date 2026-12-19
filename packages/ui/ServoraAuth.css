@@ -1,0 +1,84 @@
+.sa-form {
+  --sa-bg:#fff; --sa-ink:#172334; --sa-muted:#566277; --sa-border:#d4dbe6; --sa-blue:#274690;
+  color:var(--sa-ink); text-align:left; font:inherit; min-width:0;
+}
+[data-servora-theme=dark] .sa-form {
+  --sa-bg:#121e2c; --sa-ink:#f4f7fe; --sa-muted:#bfcada; --sa-border:#455468; --sa-blue:#a5c2ff;
+}
+.sa-form h2 {margin:12px 0 20px;font-size:1.48rem;letter-spacing:-.045em;line-height:1.2;color:inherit;font-weight:650}
+.sa-form fieldset {display:grid;grid-template-columns:minmax(0,1fr);gap:14px;border:0;min-width:0;padding:0;margin:0}
+.sa-form fieldset > * {min-width:0}
+.sa-form .sa-pair {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.sa-form button {display:inline-flex;align-items:center;justify-content:center;gap:8px;font:inherit;font-size:14px;font-weight:600;cursor:pointer;min-height:0;padding:0;border:0;background:transparent;color:inherit}
+.sa-form button:disabled {cursor:wait;opacity:.68}
+.sa-form button.sa-social,.sa-form .sa-field input {background:var(--sa-bg);color:var(--sa-ink);border:1px solid var(--sa-border);height:44px;border-radius:10px;min-width:0;width:100%;box-sizing:border-box}
+.sa-form button.sa-social:hover:enabled {background:color-mix(in srgb,var(--sa-blue) 7%,var(--sa-bg))}
+.sa-form .sa-divider {display:flex;gap:12px;align-items:center;font-size:13px;color:var(--sa-muted)}
+.sa-divider:before,.sa-divider:after {content:'';height:1px;background:var(--sa-border);flex:1}
+.sa-form .sa-field {position:relative;min-width:0}
+.sa-form label {display:grid;gap:6px;color:inherit;font-size:13px;font-weight:600;line-height:1.4;margin:0}
+.sa-form .sa-field input {font:inherit;font-size:16px;font-weight:400;padding:0 12px;margin:0}
+.sa-form .sa-field input[name=password] {padding-right:44px}
+.sa-form .sa-field input:focus {outline:none;border-color:var(--sa-blue);box-shadow:0 0 0 3px color-mix(in srgb,var(--sa-blue) 14%,transparent)}
+.sa-form .sa-field input[aria-invalid=true],.sa-form .sa-check[aria-invalid=true] {border-color:#de4756;box-shadow:0 0 0 2px #de475622}
+.sa-form .sa-eye {position:absolute;bottom:0;right:0;width:44px;height:44px;color:var(--sa-muted)}
+.sa-form .sa-link,.sa-form a {color:var(--sa-blue);font-size:13px;font-weight:600;text-underline-offset:3px}
+.sa-form .sa-link:hover:enabled,.sa-form .sa-eye:hover:enabled {background:transparent;color:var(--sa-blue);text-decoration:underline}
+.sa-form .sa-forgot {justify-self:end;margin-top:-5px}
+.sa-form .sa-alt,.sa-form .sa-code p,.sa-form .sa-terms {color:var(--sa-muted);font-size:14px;line-height:1.5;text-align:center;margin:0;overflow-wrap:anywhere}
+.sa-form .sa-alt {border-top:1px solid var(--sa-border);padding-top:15px}
+.sa-form .sa-code {display:grid;justify-items:center;gap:14px}
+.sa-form .sa-terms {display:flex;align-items:center;gap:10px;text-align:left}
+.sa-form .sa-check {display:inline-grid;place-items:center;cursor:pointer;width:19px;height:19px;border:1px solid var(--sa-border);border-radius:5px;flex:none}
+.sa-form .sa-check[data-checked] {background:#274690;color:white}
+.sa-form #clerk-captcha:empty {display:none}
+.sa-form [role=alert] {font-size:14px;line-height:1.45;color:#b01c36}
+[data-servora-theme=dark] .sa-form [role=alert] {color:#ffa4b1}
+.sa-form button.sa-submit {background:#274690;color:white;border-radius:10px;height:46px;width:100%;font-size:15px}
+.sa-form button.sa-submit:hover:enabled {background:#203b79}
+@media(prefers-reduced-motion:no-preference){.sa-submit:disabled svg{animation:sa-spin .8s linear infinite}}
+@keyframes sa-spin {to{transform:rotate(360deg)}}
+.sv-auth .sa-top {display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.sv-auth .sa-top img {width:100px;filter:invert(1)}
+[data-servora-theme=dark] .sv-auth .sa-top img {filter:none}
+.store-location-dialog.sv-auth {width:min(424px,94vw);padding:clamp(16px,4vw,26px);max-height:92dvh}
+[data-servora-theme=dark] .store-location-dialog.sv-auth,[data-servora-theme=dark] .panel.access {background:#121e2c;color:#f4f7fe}
+.workspace .panel.access {margin:clamp(1rem,6vh,4rem) auto;padding:clamp(16px,4vw,30px);width:min(100%,424px)}
+
+.sv-auth .sa-provider {display:flex;align-items:center;justify-content:center;gap:6px;margin-top:16px;font-weight:600;font-size:14px;color:inherit;text-decoration:none} .sv-auth .role-picker h2 {font-size:1.4rem;letter-spacing:-.03em} .sv-auth .stepper {max-width:100%}
+
+/* Keep the action and its validation visible together on short screens. */
+.store-location-dialog.sv-auth {
+  box-sizing:border-box;
+  max-height:calc(100dvh - 28px);
+  padding:20px clamp(18px, 4vw, 28px) 24px;
+  scroll-padding-block:20px;
+}
+.sv-auth .sa-top {margin:0 0 8px;min-height:36px}
+.sv-auth .sa-top .store-icon-button {height:36px;width:36px}
+.sv-auth .sa-form {box-sizing:border-box;width:100%;min-width:0;padding-inline:0}
+.sv-auth .stepper {width:100%;margin-inline:auto}
+.sv-auth .sa-form fieldset {box-sizing:border-box;width:100%}
+.sv-auth .sa-alt {padding-bottom:2px}
+.sv-auth .sa-form [role=alert] {margin:0;line-height:1.35}
+@media (max-height:810px), (max-width:480px) {
+  .sv-auth .stepper:has(.sa-form) .stepper__header {display:none}
+  .sv-auth .sa-form h2 {margin:8px 0 14px;font-size:1.3rem}
+  .sv-auth .sa-form fieldset {gap:10px}
+  .sv-auth .sa-form .sa-alt {padding-top:10px}
+  .sv-auth .sa-form .sa-forgot {margin-top:0}
+  .sv-auth .sa-form .sa-back {min-height:24px}
+  .sv-auth .sa-form label {gap:4px}
+}
+@media (max-height:710px) {
+  .store-location-dialog.sv-auth {padding-block:12px 18px}
+  .sv-auth .sa-form fieldset {gap:8px}
+  .sv-auth .sa-form .sa-field input,.sv-auth .sa-form button.sa-social,.sv-auth .sa-form button.sa-eye {height:40px}
+  .sv-auth .sa-form .sa-submit {height:44px}
+}
+@media (max-height:620px) {
+  .sv-auth .sa-top {margin-bottom:0}
+  .sv-auth .sa-form .sa-submit {position:sticky;bottom:8px;z-index:2;box-shadow:0 12px 0 var(--sa-bg)}
+  .sv-auth .sa-form .sa-alt {padding-block:6px}
+}
+.sa-form .sa-check:focus-visible {outline:2px solid var(--sa-blue);outline-offset:3px} .sa-form .sa-terms .sa-check[aria-invalid=true] {border-color:#de4756} .sa-form .sa-terms {padding-inline:2px} .sv-auth .stepper:has(.sa-form) .stepper__body {margin-top:0}

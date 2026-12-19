@@ -1,4 +1,4 @@
-import { ClerkProvider } from '@clerk/react'
+import { AuthenticateWithRedirectCallback, ClerkProvider } from '@clerk/react'
 import { providerOrigin } from './lib/providerOrigin.js'
 import logo from './assets/servora-wordmark-224.webp?no-inline'
 import { StrictMode } from 'react'
@@ -18,6 +18,6 @@ createRoot(document.getElementById('root')).render(
       options: { logoImageUrl: logo, logoPlacement: 'inside' },
       variables: { colorPrimary: '#274690', colorDanger: '#aa2436', fontFamily: 'DM Sans Variable, sans-serif' },
       elements: { headerTitle: {fontSize:'18px',fontWeight:600},logoImage:{filter:'invert(1)'} }
-    }}>{routes}</ClerkProvider> : routes}</QueryClientProvider>
+    }}>{location.pathname === '/sso-callback' ? <AuthenticateWithRedirectCallback transferable={sessionStorage.getItem('servora-auth-intent') === 'signup'}/> : routes}</ClerkProvider> : routes}</QueryClientProvider>
   </StrictMode>,
 )

@@ -2,10 +2,10 @@
 
 ## Resume here before deployment
 
-- Clerk branding is the next decision. In development, check Settings > Branding > Remove "Secured by Clerk" branding. The production toggle requires a paid plan. No dashboard change was confirmed. Custom Clerk forms were discussed but have not been requested for implementation. Keep the separate admin login unchanged.
+- Customer and provider access now use shared Servora forms backed by Clerk. Admin TOTP remains separate. Verify live email verification, reset, Google and Apple redirects and cross-domain session handling on the deployed domains. See [Vercel setup](vercel.md).
 - The local backend has a dedicated booking OTP secret and the Resend onboarding sender. Resend confirmed delivery to the account owner only. Configure the secret separately on the host. Never commit environment files.
 - Latest checks passed 69 backend tests and 3 customer tests. Admin mobile Lighthouse scored 70 performance, 100 accessibility and 100 best practices. See [UI verification](ui-verification.md).
-- Check Git status before committing. The initial staging predates the admin and OTP changes. No push or deployment was performed in this session.
+- GitHub main and the Render backend are set up. The last public check returned 200 for /api/ready. Verify the active commit and CORS again when the final browser origins are known.
 - Follow [deployment readiness](deployment-readiness.md) for hosted origins and Clerk setup. Register the Razorpay test webhook at the public HTTPS API host under /api/payments/webhook. Verify the full signed-in customer, admin and provider flow with a test payment. The previous automated lifecycle used simulated identities and payments.
 
 Update for 19 December 2026. See [UI verification](ui-verification.md) for the shared Animate UI transitions, bundle reductions and latest browser checks. This supersedes the earlier transition and performance notes below.
