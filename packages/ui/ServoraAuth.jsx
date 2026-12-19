@@ -144,7 +144,11 @@ export default function ServoraAuth({ register = false, destination, terms = '/t
       {!verification && field('email','Email address','email','email')}
       {verification && <div className="sa-code">
         <p>{page==='totp'?'Enter the code from your authenticator.':'Enter the code sent to '+email.trim()+'.'}</p>
-        <CodeSlots value={code} onChange={v=>{setCode(v);setError({})}} slotSize={32} gap={6} radius={7} ariaLabel="Six-digit code" status={error.field==='code'?'error':'idle'} slotColor="var(--sa-bg)" inkColor="var(--sa-ink)" digitColor="var(--sa-ink)" accentColor="#5376ca"/>
+        <CodeSlots value={code} onChange={v=>{setCode(v);setError({})}}
+          autoFocus={!busy} disabled={busy} slotSize={32} gap={6} radius={7}
+          ariaLabel="Six-digit code" status={error.field==='code'?'error':'idle'}
+          slotColor="var(--sa-slot)" inkColor="var(--sa-ink)" digitColor="#fff"
+          accentColor="#274690" dangerColor="#b01c36"/>
       </div>}
       {(signup || login || page==='reset') && field('password',page==='reset'?'New password':'Password',login?'current-password':'new-password',show?'text':'password')}
       {login && <button type="button" className="sa-link sa-forgot" onClick={()=>go('forgot')}>Forgot password?</button>}

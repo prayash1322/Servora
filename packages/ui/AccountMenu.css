@@ -1,0 +1,52 @@
+button.sv-avatar {
+  display:grid;
+  place-items:center;
+  flex:none;
+  width:36px;
+  height:36px;
+  padding:0;
+  border:0;
+  border-radius:50%;
+  background:#274690;
+  color:white;
+  font-size:14px;
+  font-weight:600;
+  cursor:pointer;
+}
+button.sv-avatar img {width:36px;height:36px;border-radius:50%;object-fit:cover}
+.sv-account-menu[popover] {
+  position:fixed;
+  inset:auto clamp(12px, var(--account-right), 100vw - 312px) auto auto;
+  margin:0;
+  box-sizing:border-box;
+  width:min(300px, calc(100vw - 24px));
+  max-height:calc(100dvh - 100px);
+  padding:6px;
+  color:#182438;
+  background:white;
+  border:1px solid #8494aa40;
+  border-radius:16px;
+  box-shadow:0 12px 36px #0c1e3826;
+  font-size:15px;
+  line-height:1.45;
+  text-align:left;
+  white-space:normal;
+}
+[data-servora-theme=dark] .sv-account-menu[popover] {background:#182537;color:#f4f7fe}
+.sv-account-menu > div {padding:10px 12px 14px;border-bottom:1px solid #8494aa40;margin-bottom:5px;overflow-wrap:anywhere}
+.sv-account-menu small {display:block;opacity:.8;font-size:13px}
+.sv-account-menu[popover] button {
+  display:flex;
+  align-items:center;
+  justify-content:flex-start;
+  gap:12px;
+  padding:12px;
+  width:100%;
+  border:0;
+  border-radius:10px;
+  background:transparent;
+  color:inherit;
+  font:inherit;
+  cursor:pointer;
+}
+.sv-account-menu[popover] button:is(:hover,:focus-visible) {background:#8494aa22}

@@ -3,7 +3,8 @@ import ThemeButton from '../../../../packages/ui/ThemeButton.jsx'
 import { CalendarDays, House, LayoutGrid, ShoppingBag } from 'lucide-react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { lazy, Suspense, useSyncExternalStore } from 'react'
-import { useAuth, UserButton } from '@clerk/react'
+import { useAuth } from '@clerk/react'
+import AccountMenu from '../../../../packages/ui/AccountMenu.jsx'
 import PillNav from '../../../../packages/ui/PillNav.jsx'
 import GradualBlur from '../../../../packages/ui/GradualBlur.jsx'
 import Account from '../Account.jsx'
@@ -23,7 +24,7 @@ const destinations = [
 function NavLink({href,...rest}) {return <Link to={href} {...rest}/>}
 function Profile() {
   const {isLoaded,isSignedIn} = useAuth()
-  if (isSignedIn) return <UserButton/>
+  if (isSignedIn) return <AccountMenu/>
   return <div className="auth-links">{isLoaded ? <>
     <Account/><Account label="Sign up" className="store-button register" register/>
   </> : <InlineSkeleton label="Loading account" width={32} height={32} circle/>}</div>

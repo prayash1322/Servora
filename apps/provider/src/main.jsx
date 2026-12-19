@@ -2,7 +2,8 @@ import { AccessSkeleton } from '../../../packages/ui/Skeletons.jsx'
 import ThemeButton from '../../../packages/ui/ThemeButton.jsx'
 import { lazy, startTransition, Suspense, useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
-import { ClerkProvider, UserButton, useAuth, AuthenticateWithRedirectCallback } from '@clerk/react'
+import { ClerkProvider, useAuth, AuthenticateWithRedirectCallback } from '@clerk/react'
+import AccountMenu from '../../../packages/ui/AccountMenu.jsx'
 import { ClipboardCheck, LayoutDashboard, Wrench } from 'lucide-react'
 import wordmark from '../../admin/public/servora-wordmark.webp'
 import './styles.css'
@@ -49,7 +50,7 @@ function Portal() {
         </nav>
       </aside>
       <div className="sv-dash-stage">
-        <header className="sv-dash-topbar"><span className="provider-context">Provider portal</span><ThemeButton/><UserButton /></header>
+        <header className="sv-dash-topbar"><span className="provider-context">Provider portal</span><ThemeButton/><AccountMenu /></header>
         <Suspense fallback={<AccessSkeleton/>}><Workspace key={userId} view={view} /></Suspense>
       </div>
     </div>
