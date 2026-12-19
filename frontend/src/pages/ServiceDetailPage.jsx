@@ -14,7 +14,7 @@ export default function ServiceDetailPage() {
   if (isPending) return <VisitSkeleton/>
   if (isError) return <main className="store-frame catalog-page"><CatalogError retry={refetch}/></main>
   if (!service) return <main className="store-frame catalog-page"><h1>Service unavailable</h1><Link className="store-text-link" to="/services">Browse services</Link></main>
-  const image = serviceImage(service.slug)
+  const image = serviceImage(service)
 
   return <main className="store-frame catalog-page" id="main-content">
     <Link to="/services" className="store-text-link"><ArrowLeft size={16} aria-hidden="true" />All services</Link>

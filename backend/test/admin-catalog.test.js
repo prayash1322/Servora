@@ -77,4 +77,31 @@ test("admin can publish, pause and restore a service without losing its row", as
     assert.deepEqual(visible.services.map(s=>s.id),isActive ? ["tap","drain"] : ["drain"]);
     assert.equal((await api("services/tap","GET",undefined,false)).status,isActive ? 200 : 404);
   }
+
+  const sharp = require("sharp");
+  const request = global.fetch;
+  process.env.IMAGEKIT_PRIVATE_KEY = "private_fixture";
+  process.env.IMAGEKIT_URL_ENDPOINT = "https://ik.imagekit.io/fixture";
+  const imageUrl = "https://ik.imagekit.io/fixture/servora/services/sink.webp";
+  const uploads = t.mock.method(global, "fetch", async (url, options) => {
+    assert.equal(new URL(url).hostname, "upload.imagekit.io");
+    assert.equal(options.body.get("folder"), "/servora/services");
+    const file = options.body.get("file");
+    const meta = await sharp(Buffer.from(await file.arrayBuffer())).metadata();
+    assert.deepEqual([meta.format, meta.width, meta.height], ["webp", 480, 960]);
+    return Response.json({ fileId:"fixture", url:imageUrl });
+  });
+  const send = bytes => {
+    const body = new FormData();
+    body.append("service", JSON.stringify({...rows[0],id:"sink",slug:"sink",isActive:true}));
+    body.append("image", new Blob([bytes], {type:"image/png"}), "photo.png");
+    return request("http://127.0.0.1:"+server.address().port+"/api/"+list, {
+      method:"POST", body, headers:{cookie:"servora_admin_session=test-session"},
+    });
+  };
+  assert.equal((await send("invalid")).status,400);
+  assert.equal(uploads.mock.callCount(),0);
+  const response = await send(await sharp({create:{width:600,height:1200,channels:3,background:"red"}}).png().toBuffer());
+  assert.equal(response.status,201);
+  assert.equal((await response.json()).service.imageUrl,imageUrl);
 });

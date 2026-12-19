@@ -7,7 +7,7 @@ import { formatPrice } from '../../lib/storeFormat.js'
 import { serviceImage } from '../../lib/serviceImages.js'
 
 export default function ServiceCard({ service }) {
-  const image = serviceImage(service.slug)
+  const image = serviceImage(service)
   const price = formatPrice(service.basePrice)
   return <article className="service-listing">
     <PageTransitionShared name={'service-' + service.id}>

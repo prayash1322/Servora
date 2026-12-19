@@ -6,6 +6,7 @@ const serviceSchema = new mongoose.Schema({
   categorySlug: { type: String, required: true, trim: true },
   title: { type: String, required: true, trim: true },
   description: { type: String, required: true, trim: true },
+  imageUrl: String,
   basePrice: { type: Number, required: true, min: 0 },
   inspectionFee: { type: Number, required: true, min: 0 },
   estimatedMins: { type: Number, required: true, min: 1 },

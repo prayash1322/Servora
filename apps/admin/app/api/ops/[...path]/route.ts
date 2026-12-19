@@ -19,7 +19,7 @@ const cookieName = 'servora_admin_session'
 const noStore = { 'cache-control': 'no-store' }
 const maxBodyBytes = 100 * 1024
 
-async function readMutationBody(request: NextRequest) {
+async function readMutationBody(request: NextRequest, upload: boolean) {
   const reader = request.body?.getReader()
   if (!reader) return ''
   const chunks: Uint8Array[] = []
@@ -27,9 +27,9 @@ async function readMutationBody(request: NextRequest) {
   try {
     while (true) {
       const { done, value } = await reader.read()
-      if (done) return Buffer.concat(chunks, bytes).toString('utf8')
+      if (done) return new Uint8Array(Buffer.concat(chunks, bytes))
       bytes += value.byteLength
-      if (bytes > maxBodyBytes) {
+      if (bytes > (upload ? 4 * 1024 * 1024 : maxBodyBytes)) {
         await reader.cancel()
         return null
       }
@@ -67,9 +67,11 @@ async function forward(request: NextRequest, context: RouteContext, method: keyo
   const token = request.cookies.get(cookieName)?.value
   if (token && /^[A-Za-z0-9_-]+$/.test(token)) headers.set('cookie', `${cookieName}=${token}`)
   try {
-    const body = method === 'GET' ? undefined : await readMutationBody(request)
+    const contentType = request.headers.get('content-type') || ''
+    const upload = path === 'admin/catalog/services' && method === 'POST' && /^multipart\/form-data;/i.test(contentType)
+    const body = method === 'GET' ? undefined : await readMutationBody(request, upload)
     if (body === null) return error(413, 'BODY_TOO_LARGE', 'The request is too large.')
-    if (body) headers.set('content-type', 'application/json')
+    if (body) headers.set('content-type', upload ? contentType : 'application/json')
     const url = new URL(`${upstreamBase.href.replace(/\/$/, '')}/${path}`)
     if (path === 'admin/providers') {
       const status = request.nextUrl.searchParams.get('status')

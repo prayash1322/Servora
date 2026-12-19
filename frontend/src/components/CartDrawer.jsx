@@ -28,7 +28,7 @@ export default function CartDrawer({open,setOpen,setToast,items,ids,toggle,isPen
             {isError ? <CatalogError retry={refetch}/> : isPending && ids.length ? <RowsSkeleton count={Math.min(ids.length,4)} icon label="Loading cart"/> : items.length ? <>
               {items.length < ids.length && <p role="status">Unavailable services are excluded from this order.</p>}
               {items.map(s=><div className="cart-line" key={s.id}>
-                {serviceImage(s.slug) && <img alt="" src={serviceImage(s.slug).full} loading="lazy"/>}
+                {serviceImage(s) && <img alt="" src={serviceImage(s).full} loading="lazy"/>}
                 <div>{s.title}<small>{formatPrice(cost(s))} · {s.estimatedMins} min</small></div>
                 <button className="store-icon-button" aria-label={'Remove '+s.title} onClick={()=>toggle(s)}><Trash2 size={17}/></button>
               </div>)}

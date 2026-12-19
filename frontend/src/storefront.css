@@ -160,7 +160,7 @@
   .service-search input { font-size: .875rem; }
   .service-list, .store-trust ul { grid-template-columns: minmax(0,1fr); }
   .service-listing { grid-template-columns: 6.4rem minmax(0,1fr); grid-template-rows: minmax(0,1fr); }
-  .service-listing-image { aspect-ratio: auto; height: 100%; }
+  .service-listing-image { aspect-ratio: auto; height: 100%; contain: size; }
   .service-listing-copy { padding: .73rem .8rem; }
 
   .service-listing p { font-size: .8125rem; margin-top: .35rem; }

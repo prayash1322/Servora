@@ -2,6 +2,13 @@
 [data-servora-theme=dark] .sv-dashboard {
   color-scheme:dark;
   --dash-canvas:#101620; --dash-paper:#182131; --dash-ink:#edf2fc; --dash-muted:#b4bed0; --dash-line:#33415a;
+  --dash-booking:#b3ceff; --dash-booking-fill:#223a60;
+  --dash-success:#8ee6c3; --dash-success-fill:#153d37;
+  --dash-attention:#ffd18a; --dash-attention-fill:#43331f;
+  --dash-danger:#ffafba; --dash-danger-fill:#482633;
+  --sv-blue-tint:var(--dash-tint); --sv-muted-surface:#243145;
+  --sv-canvas:var(--dash-canvas); --sv-coffee-tint:var(--dash-danger-fill);
+  --sv-onyx-tint:var(--dash-success-fill);
   --dash-sidebar:#141d2b; --dash-accent:#a7c2ff; --dash-tint:#263957;
   --sv-onyx:#eff4ff; --sv-muted:#b8c5dc; --sv-rule:#394961;
 }

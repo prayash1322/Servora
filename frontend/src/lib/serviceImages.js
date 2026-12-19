@@ -14,4 +14,4 @@ const serviceImages = {
   'split-ac-service': { full: ac, sources: `${acSmall} 240w, ${acMedium} 480w, ${ac} 840w` },
 }
 
-export const serviceImage = (slug) => Object.hasOwn(serviceImages, slug) ? serviceImages[slug] : undefined
+export const serviceImage = ({slug, imageUrl}) => imageUrl ? { full: imageUrl } : Object.hasOwn(serviceImages, slug) ? serviceImages[slug] : undefined

@@ -38,6 +38,14 @@ function createImageKitService(env) {
   if (!env.IMAGEKIT_PRIVATE_KEY || !env.IMAGEKIT_URL_ENDPOINT) throw new HttpError(503, "IMAGEKIT_NOT_CONFIGURED", "Image upload is not configured");
   const client = new ImageKit({ privateKey: env.IMAGEKIT_PRIVATE_KEY, timeout: 10_000, maxRetries: 0 });
   return {
+    async uploadService(buffer, slug) {
+      const fileName = slug + ".webp";
+      return client.files.upload({
+        file: await toFile(buffer, fileName, { type: "image/webp" }),
+        fileName, folder: "/servora/services", useUniqueFileName: true, isPrivateFile: false,
+      });
+    },
+    removeService: (id) => client.files.delete(id),
     async uploadPrivate(file, name) {
       const extension = { "image/jpeg": "jpg", "image/png": "png", "application/pdf": "pdf" }[file.mimetype];
       const fileName = `${name}.${extension}`;

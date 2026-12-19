@@ -22,12 +22,12 @@ const subscribe = fn=>{small.addEventListener('change',fn);return ()=>small.remo
 function Featured({services}) {
   const [index,setIndex] = useState(0)
   const mobile = useSyncExternalStore(subscribe,()=>small.matches)
-  const photos = services.filter(s=>serviceImage(s.slug))
+  const photos = services.filter(s=>serviceImage(s))
   const item = photos[index] || photos[0]
   if (!mobile || photos.length<2 || photos.length !== services.length) return <div className="service-list">{services.map(s=><ServiceCard key={s.id} service={s}/>)}</div>
   return <div className="featured">
     <Suspense fallback={<FeaturedSkeleton/>}>
-      <DepthCarousel items={photos.map(s=>({image:serviceImage(s.slug).full,sources:serviceImage(s.slug).sources,alt:s.title}))}
+      <DepthCarousel items={photos.map(s=>({image:serviceImage(s).full,sources:serviceImage(s).sources,alt:s.title}))}
         cardWidth={380} cardHeight={245} spread={98} tilt={12} blur={2} duration={440} onChange={setIndex} showIndicators={false}/>
     </Suspense>
     <div className="service-title"><Link to={'/services/'+item.slug}><h3>{item.title}</h3>From {formatPrice(item.basePrice)} · {item.estimatedMins} min</Link>

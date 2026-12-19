@@ -117,6 +117,39 @@ function CatalogForm({ kind, categories, onCancel, onSaved }) {
   const client = useQueryClient()
   const firstField = useRef(null)
   useEffect(() => { firstField.current?.focus() }, [])
+  const [photo, setPhoto] = useState(null)
+  const [photoError, setPhotoError] = useState('')
+  const [processing, setProcessing] = useState(false)
+  const [preview, setPreview] = useState('')
+  useEffect(() => {
+    if (!photo) { setPreview(''); return }
+    const url = URL.createObjectURL(photo)
+    setPreview(url)
+    return () => URL.revokeObjectURL(url)
+  }, [photo])
+
+  async function choosePhoto(event) {
+    const file = event.target.files[0]
+    event.target.value = ''
+    if (!file) return
+    setPhoto(null)
+    setPhotoError('')
+    setProcessing(true)
+    try {
+      if (!['image/jpeg','image/png','image/webp'].includes(file.type)) throw new Error()
+      const bitmap = await createImageBitmap(file)
+      const canvas = document.createElement('canvas')
+      const scale = Math.min(1, 2400 / Math.max(bitmap.width, bitmap.height))
+      canvas.width = Math.max(1, Math.round(bitmap.width * scale))
+      canvas.height = Math.max(1, Math.round(bitmap.height * scale))
+      canvas.getContext('2d').drawImage(bitmap, 0, 0, canvas.width, canvas.height)
+      bitmap.close()
+      const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/webp', .93))
+      if (!blob || blob.size > 3 * 1024 * 1024) throw new Error()
+      setPhoto(blob)
+    } catch { setPhotoError('Could not prepare this image. Choose another JPEG, PNG or WebP.') }
+    finally { setProcessing(false) }
+  }
   const service = kind === 'service'
   const nameField = service ? 'title' : 'name'
   const validation = useFormValidation({
@@ -133,7 +166,14 @@ function CatalogForm({ kind, categories, onCancel, onSaved }) {
     warrantyDays: { required: 'Enter the warranty duration.', invalid: 'Enter a whole number of days, zero or more.' },
   })
   const mutation = useMutation({
-    mutationFn: service ? adminApi.createService : adminApi.createCategory,
+    mutationFn: (input) => {
+      if (!service) return adminApi.createCategory(input)
+      if (!photo) return adminApi.createService(input)
+      const data = new FormData()
+      data.append('service', JSON.stringify(input))
+      data.append('image', photo, 'service.webp')
+      return adminApi.createService(data)
+    },
     onSuccess: async () => {
       await Promise.all([
         client.invalidateQueries({ queryKey: ['admin-data', 'catalog'] }),
@@ -150,7 +190,7 @@ function CatalogForm({ kind, categories, onCancel, onSaved }) {
 
   function submit(event) {
     event.preventDefault()
-    if (mutation.isPending || !validation.validate(event.currentTarget)) return
+    if (processing || photoError || mutation.isPending || !validation.validate(event.currentTarget)) return
     const fields = new FormData(event.currentTarget)
     const value = (name) => fields.get(name).trim()
     const slug = value('slug')
@@ -180,6 +220,15 @@ function CatalogForm({ kind, categories, onCancel, onSaved }) {
           {service && (
             <>
               <div className="ops-catalog-field"><label><span id="catalog-category-label">Category</span><select aria-labelledby="catalog-category-label" name="categorySlug" defaultValue="" required {...validation.field('categorySlug')}><option value="" disabled>Select a category</option>{categories.map(({ slug, name }) => <option key={slug} value={slug}>{name}</option>)}</select></label>{validation.error('categorySlug')}</div>
+              <div className="ops-photo">
+                <label>Service photo<input type="file" accept="image/jpeg,image/png,image/webp" disabled={processing} onChange={choosePhoto}/></label>
+                {processing && <small role="status">Preparing preview…</small>}
+                {photoError && <span role="alert" className="ops-error">{photoError}</span>}
+                {preview && <div className="ops-photo-preview">{['Wide card','Compact crop'].map(label => (
+                  <figure key={label}><img src={preview} alt="" /><figcaption>{label}</figcaption></figure>
+                ))}</div>}
+                {(preview || photoError) && <div><button className="ops-button" type="button" onClick={()=>{setPhoto(null);setPhotoError('')}}>Remove photo</button></div>}
+              </div>
               <div className="ops-catalog-field"><label>Description<textarea name="description" minLength={10} maxLength={500} required rows={3} {...validation.field('description')} /></label>{validation.error('description')}</div>
               <div className="ops-field-grid">
                 <div className="ops-catalog-field"><label>Base price (₹)<input name="basePrice" type="number" min={0} step={1} required {...validation.field('basePrice')} /></label>{validation.error('basePrice')}</div>
