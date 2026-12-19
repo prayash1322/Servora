@@ -6,7 +6,36 @@ const User = require("../src/models/User");
 const Booking = require("../src/models/Booking");
 const { clerkClient } = require("@clerk/express");
 const { me } = require("../src/controllers/provider.controller");
-const { syncProfile } = require("../src/controllers/me.controller");
+const { syncProfile, ensureProfile } = require("../src/controllers/me.controller");
+
+test("sign-in sync imports verified users once and preserves existing profiles", async (t) => {
+  process.env.CLERK_SECRET_KEY = "sk_test_provider_fixture";
+  let profile;
+  t.mock.method(User, "findOne", async () => profile);
+  const account = { firstName: "Sam", createdAt: Date.now(), unsafeMetadata: { signupRole: "admin" },
+    primaryEmailAddress: { emailAddress: "sam@example.com", verification: { status: "verified" } } };
+  const lookup = t.mock.method(clerkClient.users, "getUser", async () => account);
+  t.mock.method(User, "findOneAndUpdate", async (filter, update, options) => {
+    assert.equal(filter.clerkUserId, "signed-in");
+    assert.equal(options.upsert, true);
+    return update.$setOnInsert;
+  });
+  const run = () => ensureProfile({ clerkUserId: "signed-in" }, { json({ user }) { profile = user; } }, e => { throw e; });
+  await run();
+  assert.equal(profile.role, "customer");
+  assert.equal(profile.name, "Sam");
+  profile.status = "suspended";
+  await run();
+  assert.equal(lookup.mock.callCount(), 1);
+  assert.equal(profile.status, "suspended");
+  profile = null;
+  account.unsafeMetadata.signupRole = "provider";
+  await run();
+  assert.equal(profile.role, "provider");
+  profile = null;
+  account.primaryEmailAddress.verification.status = "unverified";
+  await assert.rejects(run, { code: "VERIFIED_EMAIL_REQUIRED" });
+});
 
 test("provider workspace scopes the profile and document summaries to the signed-in provider", async (t) => {
   const profile = { _id: "profile-1", tradeCategory: "Plumbing" };

@@ -39,6 +39,7 @@ export default function AdminOverview() {
   const result = useQuery({
     queryKey: ['admin-data', 'overview'],
     queryFn: ({ signal }) => adminApi.overview(signal),
+    refetchInterval: 60000,
     retry: false,
   })
   const unauthorized = result.error?.response?.status === 401
@@ -69,6 +70,10 @@ function OverviewData({ users, providers, bookings, payments }) {
   const [series, setSeries] = useState('bookings')
   const money = series === 'payments'
   const events = [
+    ...(users?.recent ?? []).map(item => ({
+      key: 'registration-' + item.id, at: item.createdAt, title: item.role === 'provider' ? 'Provider registered' : 'Customer registered',
+      detail: item.displayName, icon: Users, tone: 'booking',
+    })),
     ...bookings.recent.map((item) => ({
       key: `booking-${item.bookingNumber}`, at: item.createdAt, title: 'Booking created',
       detail: `${item.bookingNumber} · ${item.service || 'Service'}`, icon: CalendarDays, tone: 'booking',
@@ -105,7 +110,7 @@ function OverviewData({ users, providers, bookings, payments }) {
               <span className="ops-activity-icon" data-tone={tone}><Icon size={15} aria-hidden="true" /></span>
               <div><strong>{title}</strong><span>{detail}</span><time dateTime={at}>{formatDate(at, eventDate)}</time></div>
             </li>
-          ))}</ol> : <p className="ops-overview-empty">No booking or payment activity.</p>}
+          ))}</ol> : <p className="ops-overview-empty">No recent activity.</p>}
         </section>
       </div>
       <div className="ops-overview-records">

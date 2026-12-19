@@ -80,7 +80,7 @@ export default function ServoraAuth({ register = false, destination, terms = '/t
       await (signup ? signUp : signIn).authenticateWithRedirect({
         strategy, redirectUrl:'/sso-callback',
         redirectUrlComplete:destination || location.pathname + location.search,
-        ...(signup ? {legalAccepted:true} : {}),
+        ...(signup ? {legalAccepted:true, unsafeMetadata:{signupRole:provider ? 'provider' : 'customer'}} : {}),
       })
     })
   }
@@ -100,7 +100,8 @@ export default function ServoraAuth({ register = false, destination, terms = '/t
     if (signup && !accepted) return fail('Accept the terms to create your account.', 'terms')
     await run(async()=>{
       if (signup) {
-        const result = await signUp.create({emailAddress,password,firstName,lastName,legalAccepted:true})
+        const result = await signUp.create({emailAddress,password,firstName,lastName,legalAccepted:true,
+          unsafeMetadata:{signupRole:provider ? 'provider' : 'customer'}})
         if (result.status === 'complete') return finish(result)
         await result.prepareEmailAddressVerification({strategy:'email_code'})
         return go('verify')

@@ -62,6 +62,8 @@ test("admin overview requires a session and returns bounded, private operational
     ? [{ _id: today, value: 8 }] : [{ _id: "paid", count: 7 }, { _id: "completed", count: 12 }]);
   t.mock.method(Payment, "aggregate", async (pipeline) => pipeline[0].$match.verifiedAt
     ? [{ _id: today, value: 420 }] : [{ _id: null, amount: 1200, count: 3 }]);
+  mockRows(t, User, [{ _id: "u1", name: "Sam", email: "private", role: "customer", createdAt: at }],
+    undefined, { createdAt: -1, _id: -1 }, 5, "name email role createdAt");
   mockRows(t, Provider, [{ _id: "provider-1", tradeCategory: "Electrical", createdAt: at, reviewReason: "private" }],
     pending, { createdAt: 1, _id: 1 }, 5, "tradeCategory createdAt");
   mockRows(t, Booking, [{ bookingNumber: "SV-0123", serviceSnapshot: { title: "Fan installation" },
@@ -84,7 +86,7 @@ test("admin overview requires a session and returns bounded, private operational
   const result = await response.json();
   const expectedDays = (value) => dashboardWeek().dates.map((date) => ({ date, value: date === today ? value : 0 }));
   assert.deepEqual(result, {
-    users: { total: 30, customers: 21, providers: 9 },
+    users: { total: 30, customers: 21, providers: 9, recent: [{ id: "u1", displayName: "Sam", role: "customer", createdAt: at }] },
     providers: { pendingCount: 12, verifiedCount: 4, oldest: [{ id: "provider-1", trade: "Electrical", submittedAt: at }] },
     bookings: { assignmentCount: 7, total: 19, completedCount: 12, daily: expectedDays(8),
       recent: [{ bookingNumber: "SV-0123", service: "Fan installation", slotDate: "2026-12-12", slotTime: "10:00", status: "paid", createdAt: at }] },

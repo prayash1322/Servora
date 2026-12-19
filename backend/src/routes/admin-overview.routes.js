@@ -12,7 +12,7 @@ const awaitingAssignment = { status: "paid", paymentStatus: "paid", providerId: 
 
 router.get("/", requireAdminSession, async (_req, res) => {
   const week = dashboardWeek();
-  const [pendingCount, applications, assignmentCount, bookings, openOrderCount, payments, accounts, bookingCounts, paymentTotals, paidDays, bookingDays, verifiedCount] = await Promise.all([
+  const [pendingCount, applications, assignmentCount, bookings, openOrderCount, payments, accounts, bookingCounts, paymentTotals, paidDays, bookingDays, verifiedCount, registrations] = await Promise.all([
     Provider.countDocuments(pending),
     Provider.find(pending).select("tradeCategory createdAt").sort({ createdAt: 1, _id: 1 }).limit(5).lean(),
     Booking.countDocuments(awaitingAssignment),
@@ -33,10 +33,14 @@ router.get("/", requireAdminSession, async (_req, res) => {
       { $group: { _id: localDate("$createdAt"), value: { $sum: 1 } } },
     ]),
     Provider.countDocuments({ verificationStatus: "approved", isVerified: true }),
+    User.find().select("name email role createdAt").sort({ createdAt: -1, _id: -1 }).limit(5).lean(),
   ]);
 
   res.set("Cache-Control", "private, no-store").json({
     users: {
+      recent: registrations.map(({ _id, name, email, role, createdAt }) => ({
+        id: _id, displayName: name || email, role, createdAt,
+      })),
       total: accounts.reduce((total, row) => total + row.count, 0),
       customers: accounts.find((row) => row._id === "customer")?.count ?? 0,
       providers: accounts.find((row) => row._id === "provider")?.count ?? 0,

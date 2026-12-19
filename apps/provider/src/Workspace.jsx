@@ -176,7 +176,7 @@ export default function Workspace({ view }) {
         const config = { signal: controller.signal, headers: { Authorization: `Bearer ${token}` } }
         const empty = { provider: null, documents: [] }
         const { data } = await api.get('/me', config).catch((error) => {
-          if (error.response?.status === 404 && error.response.data?.error?.code === 'PROFILE_NOT_FOUND') return { data: { user: null } }
+          if (error.response?.status === 404 && error.response.data?.error?.code === 'PROFILE_NOT_FOUND') return api.post('/me/ensure', {}, config)
           throw error
         })
         const result = data.user?.role === 'provider' ? await api.get('/providers/me', config).catch((error) => {

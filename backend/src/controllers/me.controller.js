@@ -27,4 +27,25 @@ async function syncProfile(req, res, next) {
 
 async function me(req, res, next) { try { const user = await User.findOne({ clerkUserId: req.clerkUserId }).lean(); if (!user) throw new HttpError(404, "PROFILE_NOT_FOUND", "Servora profile not found"); return res.json({ user }); } catch (error) { return next(error); } }
 
-module.exports = { syncProfile, me };
+// A sign-in must never overwrite an existing role, suspension or edited profile.
+async function ensureProfile(req, res, next) {
+  try {
+    const filter = { clerkUserId: req.clerkUserId };
+    const existing = await User.findOne(filter);
+    if (existing) return res.json({ user: existing });
+    const account = await clerkClient.users.getUser(req.clerkUserId);
+    const address = account.primaryEmailAddress;
+    if (address?.verification?.status !== "verified") {
+      throw new HttpError(422, "VERIFIED_EMAIL_REQUIRED", "Verify your primary email address in Clerk before continuing");
+    }
+    const user = await User.findOneAndUpdate(filter, { $setOnInsert: {
+      email: address.emailAddress,
+      name: [account.firstName, account.lastName].filter(Boolean).join(" ").slice(0, 120),
+      role: account.unsafeMetadata?.signupRole === "provider" ? "provider" : "customer",
+      createdAt: new Date(account.createdAt),
+    } }, { new: true, upsert: true, runValidators: true });
+    return res.json({ user });
+  } catch (error) { return next(error); }
+}
+
+module.exports = { syncProfile, me, ensureProfile };

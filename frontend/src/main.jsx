@@ -8,6 +8,7 @@ import './index.css'
 import { queryClient } from './app/queryClient.js'
 import { router } from './app/router.jsx'
 import { RouterProvider } from 'react-router-dom'
+import ProfileSync from './components/ProfileSync.jsx'
 
 const key = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY
 const routes = <RouterProvider router={router} />
@@ -18,6 +19,6 @@ createRoot(document.getElementById('root')).render(
       options: { logoImageUrl: logo, logoPlacement: 'inside' },
       variables: { colorPrimary: '#274690', colorDanger: '#aa2436', fontFamily: 'DM Sans Variable, sans-serif' },
       elements: { headerTitle: {fontSize:'18px',fontWeight:600},logoImage:{filter:'invert(1)'} }
-    }}>{location.pathname === '/sso-callback' ? <AuthenticateWithRedirectCallback transferable={sessionStorage.getItem('servora-auth-intent') === 'signup'}/> : routes}</ClerkProvider> : routes}</QueryClientProvider>
+    }}><ProfileSync/>{location.pathname === '/sso-callback' ? <AuthenticateWithRedirectCallback transferable={sessionStorage.getItem('servora-auth-intent') === 'signup'}/> : routes}</ClerkProvider> : routes}</QueryClientProvider>
   </StrictMode>,
 )
