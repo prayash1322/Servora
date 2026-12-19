@@ -1,9 +1,9 @@
 import { useId, useRef, useState } from 'react'
 import { useClerk, useUser } from '@clerk/react'
-import { LogOut, Settings, UserRound } from 'lucide-react'
+import { BriefcaseBusiness, LogOut, Settings, UserRound } from 'lucide-react'
 import './AccountMenu.css'
 
-export default function AccountMenu() {
+export default function AccountMenu({ providerUrl }) {
   const { user } = useUser()
   const clerk = useClerk()
   const menu = useRef(null)
@@ -37,6 +37,9 @@ export default function AccountMenu() {
         <strong>{user?.fullName || user?.username || 'My account'}</strong>
         <small>{user?.primaryEmailAddress?.emailAddress}</small>
       </div>
+      {providerUrl && <button type="button" disabled={busy} onClick={() => location.assign(providerUrl)}>
+        <BriefcaseBusiness size={17}/> Provider portal
+      </button>}
       <button type="button" disabled={busy} onClick={() => {
         menu.current.hidePopover()
         clerk.openUserProfile()
