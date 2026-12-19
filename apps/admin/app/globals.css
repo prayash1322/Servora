@@ -1,0 +1,6 @@
+@import "tailwindcss";
+@import "../../../packages/theme/palette.css";
+@import "../../../packages/theme/dashboard.css";
+
+:root { color-scheme: light; }
+body { margin: 0; }

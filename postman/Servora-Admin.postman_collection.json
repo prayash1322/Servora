@@ -1,0 +1,34 @@
+{
+  "info": {
+    "name": "Servora - Super Admin",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Super-admin authentication and protected-route smoke checks. Set baseUrl and totpCode in the environment."
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000/api" },
+    { "key": "adminEmail", "value": "" },
+    { "key": "adminPassword", "value": "" },
+    { "key": "totpCode", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Login",
+      "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"email\": \"{{adminEmail}}\",\n  \"password\": \"{{adminPassword}}\",\n  \"totpCode\": \"{{totpCode}}\"\n}" }, "url": "{{baseUrl}}/admin/auth/login" }
+    },
+    {
+      "name": "Current admin",
+      "request": { "method": "GET", "url": "{{baseUrl}}/admin/auth/me" }
+    },
+    {
+      "name": "All services including paused",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test('Catalog includes availability', () => { pm.response.to.have.status(200); const { services } = pm.response.json(); pm.expect(services).to.be.an('array'); services.forEach(s => pm.expect(s.isActive).to.be.a('boolean')); });"
+      ] } }],
+      "request": { "method": "GET", "url": "{{baseUrl}}/admin/catalog/services" }
+    },
+    {
+      "name": "Logout",
+      "request": { "method": "POST", "url": "{{baseUrl}}/admin/auth/logout" }
+    }
+  ]
+}

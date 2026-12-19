@@ -1,0 +1,33 @@
+@import "tailwindcss";
+@import "../../packages/theme/palette.css";
+@import "../../packages/theme/validation.css";
+@import "@fontsource-variable/dm-sans/index.css";
+@import "./storefront.css";
+@import "./experience.css";
+
+@theme inline {
+  --color-sv-coffee: var(--sv-coffee);
+  --color-sv-snow: var(--sv-snow);
+  --color-sv-blue: var(--sv-blue);
+  --color-sv-grey: var(--sv-grey);
+  --color-sv-ink: var(--sv-onyx);
+  --color-sv-canvas: var(--sv-canvas);
+  --color-sv-muted: var(--sv-muted);
+  --color-sv-rule: var(--sv-rule);
+  --color-sv-muted-surface: var(--sv-muted-surface);
+  --color-sv-blue-tint: var(--sv-blue-tint);
+  --color-sv-coffee-tint: var(--sv-coffee-tint);
+  --color-sv-onyx-tint: var(--sv-onyx-tint);
+  --color-sv-blue-light: var(--sv-blue-light);
+  --color-sv-on-dark-muted: var(--sv-on-dark-muted);
+  --color-sv-blue-hover: var(--sv-blue-hover);
+  --color-sv-dark-panel: var(--sv-dark-panel);
+}
+
+:root { font-family: "DM Sans Variable", ui-sans-serif, system-ui, sans-serif; color: var(--sv-onyx); background: var(--sv-canvas); font-synthesis: none; text-rendering: optimizeLegibility; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--sv-canvas); }
+::selection { background: var(--sv-blue-light); color: var(--sv-onyx); }
+:focus-visible { outline: 2px solid var(--sv-blue); outline-offset: 3px; }
+button, input, select, textarea { font: inherit; }
+button { cursor: pointer; }

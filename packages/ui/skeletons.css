@@ -1,0 +1,15 @@
+.sv-placeholder { min-width:0; pointer-events:none; }
+.sv-placeholder .react-loading-skeleton { --base-color:#e9edf2; --highlight-color:#f6f8fb; vertical-align:middle; }
+[data-servora-theme=dark] .sv-placeholder .react-loading-skeleton,
+.ops-session .sv-placeholder .react-loading-skeleton {
+  --base-color:rgba(205,222,245,.13);
+  --highlight-color:rgba(243,249,255,.22);
+}
+.sv-placeholder-inline { display:inline-block; vertical-align:middle; max-width:100%; line-height:0; }
+.sv-placeholder-lines,.sv-placeholder-access,.sv-placeholder-overview { display:grid; gap:.65rem; line-height:0; }
+.sv-placeholder-lines { flex:1; min-width:0; }
+.sv-placeholder-row { display:flex; align-items:center; gap:1rem; padding:1rem .85rem; line-height:0; }
+.sv-placeholder-row + .sv-placeholder-row { border-top:1px solid var(--dash-line,var(--store-line,#e5eaf1)); }
+.sv-placeholder-access { width:min(100%,24rem); margin:1.5rem auto; gap:1.1rem; }
+.sv-placeholder-overview { gap:1.25rem; }
+.sv-placeholder-chart { line-height:0; }

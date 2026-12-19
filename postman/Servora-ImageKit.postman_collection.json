@@ -1,0 +1,34 @@
+{
+  "info": {
+    "name": "Servora - ImageKit KYC",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Provider KYC upload checks. Set providerToken and kycFilePath locally; never share them."
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000/api" },
+    { "key": "providerToken", "value": "" },
+    { "key": "kycFilePath", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "KYC upload requires provider Clerk token",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": { "mode": "formdata", "formdata": [{ "key": "documentType", "value": "pan", "type": "text" }] },
+        "url": "{{baseUrl}}/providers/kyc"
+      },
+      "event": [{ "listen": "test", "script": { "exec": ["pm.test('missing token is rejected', function () { pm.response.to.have.status(401); });", "pm.test('stable Clerk error code is returned', function () { pm.expect(pm.response.json().error.code).to.eql('CLERK_TOKEN_REQUIRED'); });"] } }]
+    },
+    {
+      "name": "Authenticated KYC upload to private ImageKit path",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Authorization", "value": "Bearer {{providerToken}}" }],
+        "body": { "mode": "formdata", "formdata": [{ "key": "documentType", "value": "pan", "type": "text" }, { "key": "document", "type": "file", "src": "{{kycFilePath}}" }] },
+        "url": "{{baseUrl}}/providers/kyc"
+      },
+      "event": [{ "listen": "test", "script": { "exec": ["pm.test('KYC upload succeeds', function () { pm.response.to.have.status(201); });", "pm.test('response does not expose a public file URL', function () { var body = pm.response.json(); pm.expect(body.document).to.have.property('id'); pm.expect(body.document).to.not.have.property('url'); pm.expect(body.document).to.not.have.property('privatePath'); });"] } }]
+    }
+  ]
+}

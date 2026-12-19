@@ -1,0 +1,48 @@
+.theme-toggle { display:inline-grid; place-items:center; flex:none; width:36px; height:36px; padding:0; color:inherit; background:transparent; border:none; cursor:pointer; }
+[data-servora-theme=dark] .sv-dashboard {
+  color-scheme:dark;
+  --dash-canvas:#101620; --dash-paper:#182131; --dash-ink:#edf2fc; --dash-muted:#b4bed0; --dash-line:#33415a;
+  --dash-sidebar:#141d2b; --dash-accent:#a7c2ff; --dash-tint:#263957;
+  --sv-onyx:#eff4ff; --sv-muted:#b8c5dc; --sv-rule:#394961;
+}
+[data-servora-theme=dark] :is(.sv-dash-brand,.store-brand) img { filter:none; mix-blend-mode:screen; }
+[data-servora-theme=dark] :is(.storefront,.cart-sheet,.confirm-sheet,.sv-options,.sv-offer) {
+  color-scheme:dark; --store-sheet:#1c2637; --store-paper:#111926; --store-line:#334056;
+  --sv-onyx:#f2f5fa; --sv-muted:#b6c2d5; --sv-blue:#aac6ff; --sv-blue-tint:#203653;
+  background:var(--store-paper); color:var(--sv-onyx);
+}
+[data-servora-theme=dark] .store-header { background:#121b2bea; }
+[data-servora-theme=dark] :is(.home-intro,.suggestions,.store-location-dialog,.cart-toggle,.sv-options [data-highlighted],.suggestions button:hover) { background:#202d42; color:#f2f5fa; }
+[data-servora-theme=dark] :is(.home-intro-copy > p,.home-categories a,.store-location,.cart-sheet p,.cart-line small,.confirm-sheet p,.terms-row a,.area-item small,.sv-offer button) { color:#c4d2e9; }
+[data-servora-theme=dark] .store-button { color:white; background:#355ead; }
+[data-servora-theme=dark] .cart-toggle[aria-pressed=true] { background:#355ead; }
+[data-servora-theme=dark] .storefront .store-location-dialog .animated-list { background:white; border-radius:8px; }
+[data-servora-theme=dark] .area-item small {color:#475569}
+[data-servora-theme=dark] .role-picker button:not([class]) { color:#f2f5fa; }
+[data-servora-theme=dark] .sv-dashboard :is(.ops-panel,.panel,.sv-dash-topbar,.sv-dash-sidebar,td,th) { background-color:var(--dash-paper); color:var(--dash-ink); }
+.theme-toggle { border-radius:50%; }
+.theme-toggle:focus-visible { outline:2px solid var(--sv-blue); outline-offset:2px; }
+@media (hover:hover) {
+  .theme-toggle:hover { background-color:color-mix(in srgb,currentColor 8%,transparent); }
+}
+
+@media (prefers-reduced-motion:no-preference) {
+  :root {
+    --sv-ease:cubic-bezier(.22,.7,.26,1);
+    --sv-colors:background-color 240ms var(--sv-ease), color 200ms var(--sv-ease), border-color 220ms var(--sv-ease);
+  }
+  :where(.storefront,.sv-dashboard,.sv-options,.sv-offer),
+  :where(.storefront,.sv-dashboard) :where(
+    .store-header,.store-footer,.store-location,.home-intro,.home-intro-copy > p,.home-intro-copy h1 span,
+    .home-categories a,.pill-nav__glide,.pill-nav__item,.service-search,.store-trust,.store-summary,
+    .service-listing,.store-location-dialog,.store-text-link,.cart-toggle,.mb-detail,.mb-message,
+    .sv-dash-topbar,.sv-dash-sidebar,.sv-dash-metric,.ops-panel,.provider-panel,.panel,th,td,
+    h1,h2,h3,p,label,input,textarea,select
+  ) { transition:var(--sv-colors); }
+  .theme-toggle { transition:background-color 150ms var(--sv-ease); }
+  .theme-toggle svg { animation:sv-theme-icon .24s var(--sv-ease); }
+  @keyframes sv-theme-icon {
+    from { opacity:.35; transform:rotate(-25deg) scale(.82); }
+    to { opacity:1; transform:none; }
+  }
+}

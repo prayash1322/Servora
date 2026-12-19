@@ -1,0 +1,49 @@
+:root {
+  --sv-validation-error: #aa2436;
+}
+
+.ops-login {
+  --sv-validation-error: #ffa3aa;
+}
+
+:is(input, select, textarea)[data-validation-field][aria-invalid="true"],
+.file-picker:has(input[aria-invalid="true"]) .file-action,
+.cl-formFieldInput[aria-invalid="true"],
+input[data-sv-clerk-invalid] {
+  border-color: var(--sv-validation-error);
+}
+
+.cl-rootBox input[data-sv-clerk-invalid]:is(:focus, :focus-visible) {
+  border-color: var(--sv-validation-error);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--sv-validation-error) 24%, transparent);
+  outline: 1px solid transparent;
+}
+
+:is(input, select, textarea)[data-validation-field][aria-invalid="true"]:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--sv-validation-error) 34%, transparent);
+  outline-offset: 1px;
+}
+
+.sv-field-error {
+  display: block;
+  color: var(--sv-validation-error);
+  font-size: .8125rem;
+  font-weight: 600;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.sv-clerk-field-error { margin-top: .25rem; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .cl-formFieldInput[aria-invalid="true"]:not([data-sv-clerk-invalid]) {
+    animation: sv-field-wiggle 280ms ease-out;
+  }
+}
+
+@keyframes sv-field-wiggle {
+  20% { translate: -4px 0; }
+  40% { translate: 4px 0; }
+  60% { translate: -3px 0; }
+  80% { translate: 2px 0; }
+}

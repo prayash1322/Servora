@@ -1,0 +1,12 @@
+const express = require("express");
+const { requireClerkAuth: auth } = require("../middleware/require-clerk-auth");
+const requireRole = require("../middleware/require-role");
+const upload = require("../middleware/upload");
+const controller = require("../controllers/provider.controller");
+const router = express.Router();
+router.use(auth, requireRole("provider"));
+router.post("/profile", controller.profile);
+router.post("/kyc", upload.single("document"), controller.uploadKyc);
+router.patch("/availability", controller.availability);
+router.get("/me", controller.me);
+module.exports = router;

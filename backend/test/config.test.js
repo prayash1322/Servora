@@ -1,0 +1,24 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const { loadEnv } = require("../src/config/env");
+
+test("production requires a dedicated booking code secret", () => {
+  const production = { ...valid, NODE_ENV: "production", CLIENT_ORIGIN: "https://servora.test", CLERK_SECRET_KEY: "a".repeat(40) };
+  for (const key of [undefined, "short", production.CLERK_SECRET_KEY]) {
+    assert.throws(() => loadEnv({ ...production, BOOKING_OTP_SECRET: key }),
+      error => error.issues.some(issue => issue.path.includes("BOOKING_OTP_SECRET")));
+  }
+  assert.doesNotThrow(() => loadEnv({ ...production, BOOKING_OTP_SECRET: "b".repeat(64) }));
+});
+
+const valid = { SUPER_ADMIN_EMAIL: "admin@servora.test", SUPER_ADMIN_PASSWORD_HASH: "$2b$10$1234567890123456789012", SUPER_ADMIN_TOTP_SECRET: "JBSWY3DPEHPK3PXP" };
+
+test("environment configuration validates required admin credentials", () => {
+  const env = loadEnv(valid);
+  assert.equal(env.SUPER_ADMIN_EMAIL, "admin@servora.test");
+  assert.equal(env.NODE_ENV, "development");
+});
+
+test("environment configuration reports missing admin credentials", () => {
+  assert.throws(() => loadEnv({}), (error) => error.code === "INVALID_ENV" && error.issues.some((issue) => issue.path.includes("SUPER_ADMIN_EMAIL")));
+});

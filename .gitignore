@@ -1,0 +1,15 @@
+node_modules/
+.next/
+dist/
+.env*
+!.env.example
+.impeccable/review/
+*.tsbuildinfo
+postman/server.out
+postman/server.err
+.vercel/
+.superpowers/
+.agents/
+*.log
+*.pem
+*.key

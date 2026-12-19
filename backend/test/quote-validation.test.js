@@ -1,0 +1,3 @@
+const test = require("node:test"); const assert = require("node:assert/strict"); const { quoteSchema } = require("../src/controllers/quote.controller");
+test("extra quote validation rejects zero and negative line items", () => { assert.throws(() => quoteSchema.parse({ items: [{ name: "Parts", amount: 0 }] })); assert.throws(() => quoteSchema.parse({ items: [{ name: "Parts", amount: -1 }] })); });
+test("extra quote validation accepts bounded positive line items", () => { const value = quoteSchema.parse({ items: [{ name: "Parts", amount: 1250 }], note: "Genuine replacement" }); assert.equal(value.items[0].amount, 1250); });

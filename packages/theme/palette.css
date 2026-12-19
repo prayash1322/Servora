@@ -1,0 +1,43 @@
+:root {
+  --sv-coffee: #1e000e;
+  --sv-snow: #fffafb;
+  --sv-blue: #274690;
+  --sv-grey: #857e7b;
+  --sv-onyx: #00100b;
+
+  --sv-canvas: color-mix(in srgb, var(--sv-snow) 96%, var(--sv-coffee));
+  --sv-muted: color-mix(in srgb, var(--sv-grey) 70%, var(--sv-onyx));
+  --sv-rule: color-mix(in srgb, var(--sv-snow) 72%, var(--sv-grey));
+  --sv-muted-surface: color-mix(in srgb, var(--sv-snow) 88%, var(--sv-grey));
+  --sv-blue-tint: color-mix(in srgb, var(--sv-snow) 88%, var(--sv-blue));
+  --sv-coffee-tint: color-mix(in srgb, var(--sv-snow) 88%, var(--sv-coffee));
+  --sv-onyx-tint: color-mix(in srgb, var(--sv-snow) 88%, var(--sv-onyx));
+  --sv-blue-light: color-mix(in srgb, var(--sv-snow) 74%, var(--sv-blue));
+  --sv-on-dark-muted: color-mix(in srgb, var(--sv-snow) 74%, var(--sv-grey));
+  --sv-blue-hover: color-mix(in srgb, var(--sv-blue) 82%, var(--sv-onyx));
+  --sv-dark-panel: color-mix(in srgb, var(--sv-onyx) 90%, var(--sv-snow));
+  --sv-dark-border: color-mix(in srgb, var(--sv-onyx) 74%, var(--sv-snow));
+  --sv-scroll-thumb: #8995a8;
+  --sv-scroll-hover: #536780;
+}
+
+:root[data-servora-theme="dark"] {
+  --sv-scroll-thumb: #7386a3;
+  --sv-scroll-hover: #a9bddb;
+}
+
+@media (forced-colors: none) {
+  @supports selector(::-webkit-scrollbar) {
+    ::-webkit-scrollbar { width: 10px; height: 10px; }
+    ::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }
+    ::-webkit-scrollbar-thumb {
+      border: 2px solid transparent;
+      border-radius: 10px;
+      background: var(--sv-scroll-thumb) padding-box;
+    }
+    ::-webkit-scrollbar-thumb:hover { background-color: var(--sv-scroll-hover); }
+  }
+  @supports not selector(::-webkit-scrollbar) {
+    * { scrollbar-width: thin; scrollbar-color: var(--sv-scroll-thumb) transparent; }
+  }
+}

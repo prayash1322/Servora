@@ -1,0 +1,205 @@
+{
+  "info": {
+    "name": "Servora | Admin session checks",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Run without a session. All protected routes must reject anonymous requests. No valid mutations are submitted."
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:3000/api"
+    }
+  ],
+  "event": [
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "pm.test('Requires admin session', () => pm.response.to.have.status(401))",
+          "pm.test('No session data cached', () => pm.expect(pm.response.headers.get('Cache-Control')).to.include('no-store'))"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "GET auth/me",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/admin/auth/me"
+      }
+    },
+    {
+      "name": "POST auth/logout",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/admin/auth/logout"
+      }
+    },
+    {
+      "name": "GET overview",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/admin/overview"
+      }
+    },
+    {
+      "name": "GET providers",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/admin/providers"
+      }
+    },
+    {
+      "name": "GET providers/000000000000000000000001/documents",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/admin/providers/000000000000000000000001/documents"
+      }
+    },
+    {
+      "name": "GET providers/000000000000000000000001/documents/000000000000000000000001/content",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/admin/providers/000000000000000000000001/documents/000000000000000000000001/content"
+      }
+    },
+    {
+      "name": "PATCH providers/000000000000000000000001/documents/000000000000000000000001",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/admin/providers/000000000000000000000001/documents/000000000000000000000001"
+      }
+    },
+    {
+      "name": "PATCH providers/000000000000000000000001/approve",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/admin/providers/000000000000000000000001/approve"
+      }
+    },
+    {
+      "name": "PATCH providers/000000000000000000000001/reject",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/admin/providers/000000000000000000000001/reject"
+      }
+    },
+    {
+      "name": "PATCH bookings/000000000000000000000001/assign",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/admin/bookings/000000000000000000000001/assign"
+      }
+    },
+    {
+      "name": "GET catalog/services",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/admin/catalog/services"
+      }
+    },
+    {
+      "name": "POST catalog/services",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/admin/catalog/services"
+      }
+    },
+    {
+      "name": "POST catalog/categories",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/admin/catalog/categories"
+      }
+    },
+    {
+      "name": "PATCH catalog/services/plumbing-tap-repair/pricing",
+      "protocolProfileBehavior": { "disableCookies": true },
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/admin/catalog/services/plumbing-tap-repair/pricing"
+      }
+    },
+    {
+      "name": "PATCH catalog/services/plumbing-tap-repair/status",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/admin/catalog/services/plumbing-tap-repair/status"
+      }
+    },
+    {
+      "name": "GET catalog/offers",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/admin/catalog/offers"
+      }
+    },
+    {
+      "name": "POST catalog/offers",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/admin/catalog/offers"
+      }
+    },
+    {
+      "name": "POST catalog/offers/status",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/admin/catalog/offers/status"
+      }
+    }
+  ]
+}

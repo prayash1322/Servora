@@ -1,0 +1,2 @@
+const test = require("node:test"); const assert = require("node:assert/strict"); const publicBooking = require("../src/utils/public-booking");
+test("public booking projection removes both OTP hashes", () => { const result = publicBooking({ bookingNumber: "SV-1", startOtpHash: "a", completionOtpHash: "b", totalAmount: 100 }); assert.deepEqual(result, { bookingNumber: "SV-1", totalAmount: 100 }); });

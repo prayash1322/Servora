@@ -1,0 +1,10 @@
+const express = require("express");
+const { requireClerkAuth: auth } = require("../middleware/require-clerk-auth");
+const requireRole = require("../middleware/require-role");
+const controller = require("../controllers/payment.controller");
+const router = express.Router();
+router.use((_req, res, next) => { res.set("Cache-Control", "private, no-store"); next(); });
+router.use(auth, requireRole("customer"));
+router.post("/create-order", controller.createOrder);
+router.post("/verify", controller.verify);
+module.exports = router;

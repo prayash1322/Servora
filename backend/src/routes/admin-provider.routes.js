@@ -1,0 +1,11 @@
+const express = require("express");
+const { requireAdminSession } = require("../middleware/require-admin-session");
+const controller = require("../controllers/admin-provider.controller");
+const router = express.Router();
+router.use(requireAdminSession);
+router.get("/", controller.list);
+router.get("/:id/documents", controller.listDocuments);
+router.get("/:id/documents/:documentId/content", controller.viewDocument);
+router.patch("/:id/documents/:documentId", controller.reviewDocument);
+router.patch("/:id/:decision", controller.decide);
+module.exports = router;

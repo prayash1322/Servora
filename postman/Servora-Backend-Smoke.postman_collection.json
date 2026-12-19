@@ -1,0 +1,30 @@
+{
+  "info": {
+    "name": "Servora - Backend Smoke Tests",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Local smoke and security-boundary checks. Run against the real local Servora API."
+  },
+  "variable": [{ "key": "baseUrl", "value": "http://localhost:3000/api" }],
+  "item": [
+    {
+      "name": "Health",
+      "request": { "method": "GET", "url": "{{baseUrl}}/health" },
+      "event": [{ "listen": "test", "script": { "exec": ["pm.test('health responds 200', function () { pm.response.to.have.status(200); });", "pm.test('health status is ok', function () { pm.expect(pm.response.json().status).to.eql('ok'); });"] } }]
+    },
+    {
+      "name": "Public catalog",
+      "request": { "method": "GET", "url": "{{baseUrl}}/categories" },
+      "event": [{ "listen": "test", "script": { "exec": ["pm.test('catalog responds 200', function () { pm.response.to.have.status(200); });", "pm.test('catalog returns categories array', function () { pm.expect(pm.response.json().categories).to.be.an('array'); });"] } }]
+    },
+    {
+      "name": "Create order rejects missing Clerk token",
+      "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"bookingId\": \"000000000000000000000000\"\n}" }, "url": "{{baseUrl}}/payments/create-order" },
+      "event": [{ "listen": "test", "script": { "exec": ["pm.test('missing token is rejected', function () { pm.response.to.have.status(401); });", "pm.test('stable Clerk error code is returned', function () { pm.expect(pm.response.json().error.code).to.eql('CLERK_TOKEN_REQUIRED'); });"] } }]
+    },
+    {
+      "name": "Webhook rejects invalid signature",
+      "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "x-razorpay-signature", "value": "invalid" }], "body": { "mode": "raw", "raw": "{\"event\":\"payment.captured\"}" }, "url": "{{baseUrl}}/payments/webhook" },
+      "event": [{ "listen": "test", "script": { "exec": ["pm.test('invalid webhook signature is rejected', function () { pm.response.to.have.status(400); });", "pm.test('stable webhook error code is returned', function () { pm.expect(pm.response.json().error.code).to.eql('WEBHOOK_SIGNATURE_INVALID'); });"] } }]
+    }
+  ]
+}

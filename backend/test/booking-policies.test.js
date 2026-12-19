@@ -1,0 +1,4 @@
+const test = require("node:test"); const assert = require("node:assert/strict"); const { canCustomerCancel, canProviderSetAvailability } = require("../src/services/booking-policies.service");
+test("unpaid pending bookings can be cancelled by the customer", () => { assert.equal(canCustomerCancel({ status: "pending_payment", paymentStatus: "unpaid" }), true); });
+test("paid or dispatched bookings cannot be cancelled without a refund policy", () => { assert.equal(canCustomerCancel({ status: "paid", paymentStatus: "paid" }), false); assert.equal(canCustomerCancel({ status: "on_the_way", paymentStatus: "paid" }), false); });
+test("only approved verified providers can change availability", () => { assert.equal(canProviderSetAvailability({ verificationStatus: "approved", isVerified: true }), true); assert.equal(canProviderSetAvailability({ verificationStatus: "pending", isVerified: false }), false); });

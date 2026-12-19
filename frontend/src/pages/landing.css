@@ -1,0 +1,99 @@
+.storefront .home-intro {
+  background: transparent;
+  color: var(--sv-onyx);
+  grid-template-columns: minmax(0, .93fr) minmax(0, 1.07fr);
+  gap: clamp(1.25rem, 3vw, 2.75rem);
+  min-height: 0;
+}
+.home-masthead { padding-top:clamp(2rem,4vw,3.75rem); }
+.home-intro .home-intro-copy { padding: clamp(1.25rem, 2.65vw, 2.25rem) 0 clamp(1.25rem, 2.65vw, 2.25rem) clamp(1.25rem, 2.65vw, 2.25rem); }
+.storefront .home-intro { background:var(--store-sheet); border-radius:22px; }
+.home-intro .home-visual, .home-visual .home-image { min-width:0; }
+.home-intro-copy h1 {
+  font-size: clamp(2rem, 4.32vw, 3.7rem);
+  letter-spacing: -.058em;
+  line-height: 1.04;
+  font-weight: 640;
+}
+.home-intro-copy h1 span { color:var(--sv-blue); }
+.home-intro .home-intro-copy > p {
+  max-width: 37ch;
+  font-size:clamp(.96rem,1.35vw,1.08rem);
+  margin-block:1.1rem 1.65rem;
+  color:var(--sv-muted);
+}
+.home-intro-copy .service-search {
+  width:100%;
+  border-color:var(--store-line);
+  box-shadow:0 3px 12px #1424480b;
+}
+.home-intro-copy .service-search:focus-within { box-shadow:0 0 0 2px #587ac560; }
+.home-intro .home-categories { margin-top:1.45rem; }
+.home-intro .home-categories ul { display:flex; gap:.8rem 1.65rem; }
+.home-intro .home-categories a {
+  flex-direction:column;
+  gap:.55rem;
+  color:var(--sv-onyx);
+  font-size:.87rem;
+  font-weight:560;
+  text-decoration:none;
+}
+.trade-art {
+  width:5rem;
+  height:3.8rem;
+  display:grid;
+  place-items:center;
+  border-radius:14px;
+  color:#335da2;
+  background:#eaf1ff;
+  transition:box-shadow .18s;
+}
+.trade-art[data-trade="electrical"] { background:#fff2d9; color:#935517; }
+.trade-art[data-trade="ac-cooling"] { background:#def5f2; color:#14685f; }
+.home-categories .trade-art svg { display:block; width:27px; height:27px; color:inherit; }
+.home-categories a:hover .trade-art { box-shadow: inset 0 0 0 1.5px currentColor; }
+.home-intro .home-visual, .home-visual .home-image { border-radius:0 22px 22px 0; }
+.home-visual .home-image { object-position:54% 35%; }
+.photo-link {
+  position:absolute;
+  bottom:1.25rem;
+  left:1.25rem;
+  background:#ffffffef;
+  color:#1b273b;
+  display:inline-flex;
+  align-items:center;
+  gap:1rem;
+  padding:.78rem 1rem;
+  font-weight:580;
+  font-size:.88rem;
+  border-radius:10px;
+}
+.photo-link:hover { background:white; text-decoration:underline; }
+.home-services.store-section { padding-top:clamp(2.25rem,4vw,3.75rem); margin-top:0; }
+.home-services .service-listing { border:none; border-radius:0; }
+.home-services .service-listing .service-listing-image { border-radius:16px; }
+.home-services .service-listing-copy { padding:.85rem 0; }
+.home-services .service-title h3 { font-size:1.18rem; letter-spacing:-.025em; }
+.home-services .service-listing-copy > p { display:none; }
+[data-servora-theme=dark] .home-intro-copy h1 span { color:#a1c1ff; }
+@media (max-width:960px) {
+  .home-intro .home-categories ul { gap:.7rem 1rem; }
+  .home-intro .home-categories a { font-size:.81rem; }
+  .trade-art { width:4.55rem; height:3.25rem; }
+}
+@media (max-width:760px) {
+  .storefront .home-intro { grid-template-columns:minmax(0,1fr); gap:1.4rem; }
+  .home-masthead { padding-top:1.65rem; }
+  .home-intro .home-intro-copy { padding:clamp(1rem,4.8vw,1.6rem) clamp(1rem,4.8vw,1.6rem) 0; }
+  .home-intro-copy h1 { font-size:clamp(1.65rem,8.2vw,3rem); }
+  .home-intro .home-intro-copy > p { margin-block:.8rem 1rem; font-size:.93rem; }
+  .home-intro .home-categories { margin-top:1.2rem; }
+  .home-intro .home-categories ul { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.8rem; }
+  .trade-art { width:100%; }
+  .home-intro .home-visual { display:block; height:clamp(12rem,54vw,18rem); grid-row:auto; }
+  .home-intro .home-visual, .home-visual .home-image { border-radius:0 0 20px 20px; }
+  .home-visual .home-image { object-position:50% 32%; }
+  .photo-link { bottom:.8rem; left:.8rem; padding:.68rem .8rem; font-size:.82rem; }
+  .home-services.store-section { padding-top:1.8rem; }
+  .home-services .service-title h3 { font-size:1rem; }
+}
