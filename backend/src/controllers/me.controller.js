@@ -9,6 +9,9 @@ async function syncProfile(req, res, next) {
   try {
     const input = syncSchema.parse(req.body);
     const current = await User.findOne({ clerkUserId: req.clerkUserId });
+    if (current?.role === "provider" && input.role === "customer") {
+      throw new HttpError(403, "ROLE_FORBIDDEN", "Provider accounts cannot switch to customer.");
+    }
     const requestedRole = input.role || current?.role || "customer";
     if (requestedRole === "admin") throw new HttpError(403, "ROLE_ESCALATION", "Admin role cannot be selected");
     let email = req.clerkClaims.email || current?.email;
@@ -20,7 +23,17 @@ async function syncProfile(req, res, next) {
       }
       email = address.emailAddress;
     }
-    const user = await User.findOneAndUpdate({ clerkUserId: req.clerkUserId }, { $set: { clerkUserId: req.clerkUserId, email, name: input.name || current?.name, phone: input.phone || current?.phone, role: requestedRole } }, { returnDocument: "after", upsert: true, runValidators: true, setDefaultsOnInsert: true }).lean();
+    const fields = {
+      clerkUserId: req.clerkUserId, email,
+      name: input.name || current?.name, phone: input.phone || current?.phone,
+    };
+    // A concurrent profile sync must never undo a provider registration.
+    const update = requestedRole === "provider"
+      ? { $set: { ...fields, role: "provider" } }
+      : { $set: fields, $setOnInsert: { role: "customer" } };
+    const user = await User.findOneAndUpdate({ clerkUserId: req.clerkUserId }, update, {
+      returnDocument: "after", upsert: true, runValidators: true, setDefaultsOnInsert: true,
+    }).lean();
     return res.status(current ? 200 : 201).json({ user });
   } catch (error) { return next(error); }
 }

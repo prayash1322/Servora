@@ -1,4 +1,5 @@
 import { RouteSkeleton } from '../components/StoreSkeletons.jsx'
+import CustomerRoutes from './CustomerRoutes.jsx'
 import { createBrowserRouter, Link } from 'react-router-dom'
 import App from '../App.jsx'
 import LandingPage from '../pages/LandingPage.jsx'
@@ -22,9 +23,11 @@ export const router = createBrowserRouter([
       { path: 'services', lazy: async () => ({ Component: (await import('../pages/ServiceExplorerPage.jsx')).default }) },
       { path: 'services/:slug', lazy: async () => ({ Component: (await import('../pages/ServiceDetailPage.jsx')).default }) },
       { path: 'terms', lazy: async () => ({ Component: (await import('../pages/Terms.jsx')).default }) },
+      { element: <CustomerRoutes/>, children: [
       { path: 'checkout', lazy: async () => ({ Component: (await import('../pages/BookingPage.jsx')).default }) },
       { path: 'book/:serviceId', lazy: async () => ({ Component: (await import('../pages/BookingPage.jsx')).default }) },
       { path: 'my-bookings', lazy: async () => ({ Component: (await import('../pages/MyBookingsPage.jsx')).default }) },
+      ] },
     ],
   },
 ])

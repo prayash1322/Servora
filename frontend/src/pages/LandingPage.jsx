@@ -34,7 +34,10 @@ function Featured({services}) {
       <CartToggle compact service={item}/></div>
   </div>
 }
+import { useAccess } from '../lib/useProfileRole.js'
+
 export default function LandingPage() {
+  const { canBook, role } = useAccess()
   const { data: categories = [], refetch: reloadCategories } = useCategories()
   const { data: services = [], isPending, isError, refetch } = useServices()
   const featured = services.slice(0, 3)
@@ -62,9 +65,9 @@ export default function LandingPage() {
       </section>
     </div>
     <section className="store-frame store-section home-services" aria-labelledby="service-heading">
-      {!isError && <Offer items={services}/>}
+      {canBook && !isError && <Offer items={services}/>}
       <div className="store-section-head">
-        <h2 id="service-heading">Book a service</h2>
+        <h2 id="service-heading">{role === 'provider' ? 'Explore services' : 'Book a service'}</h2>
         <Link className="store-text-link" to="/services">All services <ArrowRight size={17} aria-hidden="true" /></Link>
       </div>
       {isError ? <CatalogError retry={() => { refetch(); reloadCategories() }}/> : isPending ? <ServicesSkeleton featured/> : services.length

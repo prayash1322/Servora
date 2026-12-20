@@ -19,6 +19,6 @@ createRoot(document.getElementById('root')).render(
       options: { logoImageUrl: logo, logoPlacement: 'inside' },
       variables: { colorPrimary: '#274690', colorDanger: '#aa2436', fontFamily: 'DM Sans Variable, sans-serif' },
       elements: { headerTitle: {fontSize:'18px',fontWeight:600},logoImage:{filter:'invert(1)'} }
-    }}><ProfileSync/>{location.pathname === '/sso-callback' ? <AuthenticateWithRedirectCallback transferable={sessionStorage.getItem('servora-auth-intent') === 'signup'}/> : routes}</ClerkProvider> : routes}</QueryClientProvider>
+    }}><ProfileSync>{location.pathname === '/sso-callback' ? <AuthenticateWithRedirectCallback transferable={sessionStorage.getItem('servora-auth-intent') === 'signup'}/> : routes}</ProfileSync></ClerkProvider> : routes}</QueryClientProvider>
   </StrictMode>,
 )

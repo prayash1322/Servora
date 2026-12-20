@@ -8,7 +8,10 @@ import { useService } from '../hooks/useCatalog.js'
 import { formatPrice } from '../lib/storeFormat.js'
 import { serviceImage } from '../lib/serviceImages.js'
 
+import { useAccess } from '../lib/useProfileRole.js'
+
 export default function ServiceDetailPage() {
+  const { canBook } = useAccess()
   const { slug } = useParams()
   const { data: service, isPending, isError, refetch } = useService(slug)
   if (isPending) return <VisitSkeleton/>
@@ -48,7 +51,7 @@ export default function ServiceDetailPage() {
           <div><dt>Inspection</dt><dd>{formatPrice(service.inspectionFee)}</dd></div>
           <div className="store-summary-total"><dt>Estimated total</dt><dd>{formatPrice(service.basePrice + service.inspectionFee)}</dd></div>
         </dl>
-        <Link to={`/book/${service.id}`} className="store-button">Choose a time <ArrowRight size={17} aria-hidden="true" /></Link>
+        {canBook && <Link to={`/book/${service.id}`} className="store-button">Choose a time <ArrowRight size={17} aria-hidden="true" /></Link>}
         <CartToggle service={service}/>
       </aside>
     </div>

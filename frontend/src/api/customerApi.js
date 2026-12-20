@@ -11,7 +11,7 @@ export async function customerRequest(getToken, method, url, { signal, data } = 
     return (await api.request(config)).data
   } catch (error) {
     if (error.response?.data?.error?.code !== 'PROFILE_REQUIRED') throw error
-    await api.post('/me/sync', {}, { signal, headers: config.headers })
+    await api.post('/me/ensure', {}, { signal, headers: config.headers })
     return (await api.request(config)).data
   }
 }

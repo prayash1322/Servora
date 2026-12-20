@@ -111,3 +111,18 @@ test("first provider sync resolves verified primary email without a custom token
   assert.equal(response.user.email, "provider@servora.test");
   assert.equal(response.user.role, "provider");
 });
+
+test("providers cannot change to customer through profile sync", async t => {
+  t.mock.method(User, "findOne", async () => ({ role: "provider", status: "active" }));
+  await assert.rejects(syncProfile({
+    clerkUserId: "provider", body: { role: "customer" },
+  }, {}, error => { throw error; }), { status: 403, code: "ROLE_FORBIDDEN" });
+});
+
+test("customer operations reject active providers", async t => {
+  const requireRole = require("../src/middleware/require-role");
+  t.mock.method(User, "findOne", () => ({ lean: async () => ({ role: "provider", status: "active" }) }));
+  const error = await new Promise(resolve => requireRole("customer")({ clerkUserId: "provider" }, {}, resolve));
+  assert.equal(error.status, 403);
+  assert.equal(error.code, "ROLE_FORBIDDEN");
+});

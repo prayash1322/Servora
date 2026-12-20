@@ -5,7 +5,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { lazy, Suspense, useSyncExternalStore } from 'react'
 import { useAuth } from '@clerk/react'
 import AccountMenu from '../../../../packages/ui/AccountMenu.jsx'
-import { useProfileRole } from '../../lib/useProfileRole.js'
+import { useAccess } from '../../lib/useProfileRole.js'
 import { providerOrigin } from '../../lib/providerOrigin.js'
 import PillNav from '../../../../packages/ui/PillNav.jsx'
 import GradualBlur from '../../../../packages/ui/GradualBlur.jsx'
@@ -26,7 +26,7 @@ const destinations = [
 function NavLink({href,...rest}) {return <Link to={href} {...rest}/>}
 function Profile() {
   const {isLoaded,isSignedIn} = useAuth()
-  const role = useProfileRole()
+  const { role } = useAccess()
   if (isSignedIn) return <AccountMenu providerUrl={role === 'provider' ? providerOrigin : undefined}/>
   return <div className="auth-links">{isLoaded ? <>
     <Account/><Account label="Sign up" className="store-button register" register/>
@@ -37,6 +37,9 @@ export default function SiteHeader({ area, selectArea }) {
   const navigate = useNavigate()
   const mobile = useSyncExternalStore(subscribe,()=>small.matches)
   const {items,show} = useCart()
+  const { canBook } = useAccess()
+  const links = canBook ? destinations : destinations.filter(item => item.href !== '/my-bookings')
+  const dockLinks = canBook ? [...links, {label:'Cart',icon:<ShoppingBag size={18}/>} ] : links
   const active = pathname.startsWith('/services') ? '/services' : pathname
   return <>
     <header className="store-header">
@@ -45,17 +48,17 @@ export default function SiteHeader({ area, selectArea }) {
         <Link className="store-brand" to="/" aria-label="Servora home"><img src={wordmark} alt="" width="112" height="23" /></Link>
         <ServiceLocation location={area} selectLocation={selectArea} />
         <div className="nav-space"/>
-        {!mobile && <PillNav items={destinations} activeHref={active} linkComponent={NavLink}
+        {!mobile && <PillNav items={links} activeHref={active} linkComponent={NavLink}
           surface="none" itemStyle="plain" bounce={0.08} stretch={0.18} hoverEffect="glide" indicator="pill" intro={false} collapse="never" size="sm"
           style={{'--pn-pill-shadow':'none','--pn-text':'var(--nav-text)','--pn-ring':'var(--sv-blue)'}}
           highlightColor="var(--nav-active)" highlightTextColor="var(--sv-blue)" textColor="var(--nav-text)"/>}
         <ThemeButton/>
-        <button type="button" aria-label={'Cart, '+items.length+(items.length===1?' service':' services')} className="store-icon-button bag" onClick={show}><ShoppingBag size={20}/>{!!items.length && <b>{items.length}</b>}</button>
+        {canBook && <button type="button" aria-label={'Cart, '+items.length+(items.length===1?' service':' services')} className="store-icon-button bag" onClick={show}><ShoppingBag size={20}/>{!!items.length && <b>{items.length}</b>}</button>}
         {import.meta.env.VITE_CLERK_PUBLISHABLE_KEY && <Profile/>}
       </div>
     </header>
     {mobile && <Suspense fallback={null}><Dock frosted className="store-dock" theme="dark" accentColor="#ffffff" tiles={false} showLabels={false} baseItemSize={48} magnification={55} panelHeight={62} gap={13}
-      items={[...destinations,{label:'Cart',icon:<ShoppingBag size={18}/>}].map(item=>({
+      items={dockLinks.map(item=>({
         label:item.label,active:item.href===active,onClick:item.href?()=>navigate(item.href):show,
         icon:item.icon
       }))}/></Suspense>}

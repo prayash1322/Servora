@@ -1,3 +1,4 @@
+import { useAccess } from './lib/useProfileRole.js'
 import { PageTransition } from '../../packages/ui/PageTransition'
 import { CartProvider } from './components/Cart.jsx'
 import { useState } from 'react'
@@ -18,6 +19,7 @@ function storedArea() {
 
 const App = () => {
   useClerkValidation()
+  const { canBook } = useAccess()
   const action = useNavigationType()
   const location = useLocation()
   const [area, setArea] = useState(storedArea)
@@ -39,7 +41,7 @@ const App = () => {
         <nav aria-label="Footer navigation">
           <Link to="/terms">Terms and Conditions</Link>
           <Link to="/services">Browse services</Link>
-          <Link to="/my-bookings">My bookings</Link>
+          {canBook && <Link to="/my-bookings">My bookings</Link>}
         </nav>
       </div>
     </footer>
