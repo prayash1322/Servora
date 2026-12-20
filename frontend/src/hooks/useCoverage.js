@@ -10,7 +10,7 @@ export function useCoverage(pinCode, items) {
     staleTime: 15000,
     retry: 1,
   })
-  const missing = data ? items.filter(s => !data.categorySlugs.includes(s.categorySlug)) : []
+  const missing = data ? items.filter(s => !(data.serviceIds?.includes(s.id) ?? data.categorySlugs.includes(s.categorySlug))) : []
   const available = Boolean(valid && data && !isError && !missing.length)
   const areas = data?.areas.slice(0, 3).join(', ')
   const message = !valid ? '' : isError ? 'Could not check coverage.'

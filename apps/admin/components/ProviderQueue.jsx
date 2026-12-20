@@ -100,6 +100,9 @@ export default function ProviderQueue() {
                             <dl>
                               <div><dt>Verification</dt><dd>{statuses.find(([id]) => id === provider.verificationStatus)?.[1]}</dd></div>
                               <div><dt>Skills</dt><dd>{provider.skills?.join(', ') || 'None listed'}</dd></div>
+                              <div><dt>Customer rating</dt><dd>{provider.ratingSummary?.count
+                                ? provider.ratingSummary.average.toFixed(1) + ' / 5 (' + provider.ratingSummary.count + ' ratings)' : 'No ratings yet'}</dd></div>
+                              {provider.ratingSummary?.latest?.length > 0 && <div><dt>Latest scores, newest first</dt><dd>{provider.ratingSummary.latest.join(' · ')}</dd></div>}
                               <div><dt>Experience</dt><dd>{typeof provider.experienceYears === 'number' ? `${provider.experienceYears} yr` : 'Not available'}</dd></div>
                               <div><dt>Service PIN codes</dt><dd>{provider.servicePinCodes?.join(', ') || 'None listed'}</dd></div>
                               <div><dt>Applied</dt><dd>{provider.createdAt ? dateFormat.format(new Date(provider.createdAt)) : 'Not available'}</dd></div>

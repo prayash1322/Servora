@@ -165,3 +165,8 @@ button.row-action { padding-inline: .5rem; white-space: nowrap; }
 .pin-options { display: grid; gap: .4rem; }
 .pin-options button { text-align: left; height: auto; white-space: normal; }
 .profile-summary .form { margin-top: 1rem; }
+
+.form .service-skills { display: grid; grid-template-columns: 1fr; gap: .4rem; max-height: 15rem; overflow: auto; margin-bottom: .85rem; }
+.service-skills legend { font-size: .89rem; font-weight: 650; margin-bottom: .4rem; }
+.form .service-skills label { display: flex; align-items: center; gap: .6rem; min-height: 2rem; font-weight: 500; cursor: pointer; }
+.form .service-skills input { width: 1rem; height: 1rem; flex: none; accent-color: var(--sv-blue); }

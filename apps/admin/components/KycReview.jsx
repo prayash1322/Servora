@@ -18,10 +18,17 @@ const documentNames = {
 const statusNames = { pending: 'Pending', approved: 'Approved', rejected: 'Rejected' }
 const dateFormat = new Intl.DateTimeFormat('en-IN', { dateStyle: 'medium', timeZone: 'Asia/Kolkata' })
 
+const decisions = {
+  approve: ['approval', 'Provider approved.'],
+  reject: ['rejection', 'Provider rejected.'],
+  suspend: ['suspension', 'Provider suspended.'],
+  restore: ['restoration', 'Provider access restored.'],
+}
+
 function DecisionForm({ id, action, onCancel, onConfirm, pending, error }) {
   const [reason, setReason] = useState('')
   const validation = useFormValidation({ reason: {
-    required: action === 'approve' ? 'Enter a reason for approval.' : 'Enter a reason for rejection.',
+    required: 'Enter a reason for ' + decisions[action][0] + '.',
     invalid: 'Keep the reason to 500 characters or fewer.',
   } })
   const field = useRef(null)
@@ -32,13 +39,13 @@ function DecisionForm({ id, action, onCancel, onConfirm, pending, error }) {
       event.preventDefault()
       if (!pending && validation.validate(event.currentTarget)) onConfirm(reason.trim())
     }} aria-busy={pending}>
-      <label htmlFor={id}>Reason for {action === 'approve' ? 'approval' : 'rejection'}</label>
+      <label htmlFor={id}>Reason for {decisions[action][0]}</label>
       <textarea ref={field} id={id} name="reason" rows={3} value={reason} maxLength={500} required disabled={pending} {...validation.field('reason')} onChange={(event) => setReason(event.target.value)} />
       {validation.error('reason')}
       {error && <p className="ops-error" role="alert">{adminError(error)}</p>}
       <div className="ops-actions">
-        <AdminButton type="submit" className={`ops-button ${action === 'approve' ? 'ops-primary' : 'ops-danger'}`} disabled={pending}>
-          {pending ? 'Saving…' : action === 'approve' ? 'Confirm approval' : 'Confirm rejection'}
+        <AdminButton type="submit" className={`ops-button ${['approve', 'restore'].includes(action) ? 'ops-primary' : 'ops-danger'}`} disabled={pending}>
+          {pending ? 'Saving…' : 'Confirm ' + decisions[action][0]}
         </AdminButton>
         <AdminButton className="ops-button" disabled={pending} onClick={onCancel}>Cancel</AdminButton>
       </div>
@@ -74,7 +81,7 @@ export function KycReview({ provider, onProviderReviewed }) {
       if (!documentId) {
         await client.invalidateQueries({ queryKey: ['admin-data', 'providers'] })
         await client.invalidateQueries({ queryKey: ['admin-data', 'overview'] })
-        onProviderReviewed(decision === 'approve' ? 'Provider approved.' : 'Provider rejected.')
+        onProviderReviewed(decisions[decision][1])
         return
       }
       await client.invalidateQueries({ queryKey: key })
@@ -152,6 +159,17 @@ export function KycReview({ provider, onProviderReviewed }) {
           </li>
         ))}
       </ul>}
+      {['approved', 'suspended'].includes(provider.verificationStatus) && <div className="ops-kyc-provider">
+        <h3>Provider access</h3>
+        {provider.suspensionReason && <p>Suspension reason: {provider.suspensionReason}</p>}
+        {provider.verificationStatus === 'approved'
+          ? <AdminButton className="ops-button ops-danger" disabled={Boolean(editing)} onClick={event => start(event, 'suspend')}>Suspend provider</AdminButton>
+          : <AdminButton className="ops-button" disabled={Boolean(editing)} onClick={event => start(event, 'restore')}>Restore access</AdminButton>}
+        {editing && !editing.documentId && <>
+          <p>{editing.decision === 'suspend' ? 'This blocks all job actions, including active visits. Reassign unstarted jobs. The provider will see your reason.' : 'The provider will stay offline until they enable availability.'}</p>
+          {form()}
+        </>}
+      </div>}
       {canReviewProvider && (
         <div className="ops-kyc-provider">
           <h3>Provider decision</h3>

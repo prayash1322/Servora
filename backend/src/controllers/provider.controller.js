@@ -1,6 +1,7 @@
 const { z } = require("zod");
 const Provider = require("../models/Provider");
 const KycDocument = require("../models/KycDocument");
+const providerRatings = require("../services/provider-ratings");
 const Booking = require("../models/Booking");
 const { dashboardWeek, dailyTotals, localDate } = require("../utils/dashboard-week");
 const { providerJob, jobFields, activeJobStatuses } = require("../utils/provider-job");
@@ -10,15 +11,15 @@ const HttpError = require("../utils/http-error");
 const { validateFileSignature } = require("../middleware/upload");
 const { canProviderSetAvailability } = require("../services/booking-policies.service");
 
-const profileSchema = z.object({ tradeCategory: z.string().trim().min(2).max(80), skills: z.array(z.string().trim().min(1).max(80)).max(20).default([]), experienceYears: z.coerce.number().int().min(0).max(80), servicePinCodes: z.array(z.string().regex(/^[1-9]\d{5}$/)).min(1).max(20) });
+const profileSchema = z.object({ tradeCategory: z.string().trim().min(2).max(80), skills: z.array(z.string().trim().min(1).max(120)).max(20).default([]), experienceYears: z.coerce.number().int().min(0).max(80), servicePinCodes: z.array(z.string().regex(/^[1-9]\d{5}$/)).min(1).max(20) });
 const documentSchema = z.object({ documentType: z.enum(["aadhaar", "pan", "trade_certificate", "police_verification"]) });
-const providerFields = "tradeCategory skills experienceYears servicePinCodes verificationStatus rejectionReason isVerified isAvailable";
+const providerFields = "tradeCategory skills experienceYears servicePinCodes verificationStatus rejectionReason suspensionReason isVerified isAvailable";
 
 async function jobsFor(provider) {
   const week = dashboardWeek();
   if (!canProviderSetAvailability(provider)) return { active: 0, completed: 0, recent: [], daily: dailyTotals(week, []) };
   const owner = { providerId: provider._id };
-  const [active, completed, recent, activity] = await Promise.all([
+  const [active, completed, recent, activity, ratings] = await Promise.all([
     Booking.countDocuments({ ...owner, status: { $in: activeJobStatuses } }),
     Booking.countDocuments({ ...owner, status: "completed" }),
     Booking.find(owner).select(jobFields)
@@ -29,8 +30,10 @@ async function jobsFor(provider) {
       { $match: { "statusHistory.status": "assigned", "statusHistory.at": { $gte: week.from } } },
       { $group: { _id: localDate("$statusHistory.at"), value: { $sum: 1 } } },
     ]),
+    providerRatings([provider._id]),
   ]);
   return {
+    ratings: ratings.get(String(provider._id)) || null,
     active, completed, daily: dailyTotals(week, activity),
     recent: recent.map(providerJob),
   };
@@ -42,7 +45,7 @@ async function profile(req, res) {
   const provider = await Provider.findOneAndUpdate({ userId: req.user._id }, {
     $set: { servicePinCodes: [...new Set(servicePinCodes)] },
     $setOnInsert: { ...identity, verificationStatus: "pending" },
-  }, { returnDocument: "after", upsert: true, runValidators: true, setDefaultsOnInsert: true }).lean();
+  }, { returnDocument: "after", upsert: true, runValidators: true, setDefaultsOnInsert: true }).select(providerFields).lean();
   res.json({ provider });
 }
 

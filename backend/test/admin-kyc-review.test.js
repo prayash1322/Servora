@@ -139,3 +139,47 @@ test("viewing a document queries by both document and provider IDs", async (t) =
   const { error } = await call(controller.viewDocument, { params: { id: providerId, documentId } });
   assert.equal(error?.code, "KYC_DOCUMENT_NOT_FOUND");
 });
+
+test("admin suspension and restoration require reasons, preserve review and start offline", async t => {
+  const provider = { _id: providerId, verificationStatus: "approved", isVerified: true, isAvailable: true };
+  const history = [];
+  t.mock.method(Provider, "findOneAndUpdate", (filter, update) => ({
+    async lean() {
+      assert.equal(filter._id, providerId);
+      if (filter.verificationStatus !== provider.verificationStatus) return null;
+      Object.assign(provider, update.$set);
+      if (update.$unset) delete provider.suspensionReason;
+      history.push(update.$push.accessHistory);
+      return provider;
+    },
+  }));
+  const decide = (decision, reason) => call(controller.decide, {
+    params: { id: providerId, decision }, body: { reason },
+  });
+  assert.equal((await decide("suspend", " ")).error.status, 400);
+  assert.equal((await decide("restore", "early")).error.status, 409);
+  assert.equal((await decide("suspend", "Review repeated complaints")).payload.status, "suspended");
+  assert.equal(provider.isVerified, false);
+  assert.equal(provider.isAvailable, false);
+  assert.equal(provider.suspensionReason, "Review repeated complaints");
+  assert.equal((await decide("suspend", "duplicate")).error.status, 409);
+  assert.equal((await decide("restore", "Review finished")).payload.status, "approved");
+  assert.equal(provider.isVerified, true);
+  assert.equal(provider.isAvailable, false);
+  assert.equal(provider.suspensionReason, undefined);
+  assert.deepEqual(history.map(entry => entry.action), ["suspend", "restore"]);
+  assert.ok(history.every(entry => entry.admin === admin.email && entry.at instanceof Date));
+});
+
+test("provider scores only use completed, rated bookings grouped by provider", async t => {
+  const Booking = require("../src/models/Booking");
+  const ratings = require("../src/services/provider-ratings");
+  t.mock.method(Booking, "aggregate", async pipeline => {
+    assert.deepEqual(pipeline[0].$match, { providerId, status: "completed", rating: { $gte: 1, $lte: 5 } });
+    assert.equal(pipeline[1].$sort.updatedAt, -1);
+    assert.equal(pipeline[2].$group._id, "$providerId");
+    assert.equal(pipeline[2].$group.latest.$firstN.n, 5);
+    return [{ _id: providerId, average: 4.5, count: 2, latest: [4, 5] }];
+  });
+  assert.deepEqual((await ratings([providerId])).get(providerId), { average: 4.5, count: 2, latest: [4, 5] });
+});

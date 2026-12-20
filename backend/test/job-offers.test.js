@@ -16,10 +16,9 @@ const provider = { verificationStatus: "approved", isAvailable: true, isVerified
 const query = rows => ({ select: () => ({ lean: async () => rows }) });
 function catalog(t) {
   t.mock.method(Category, "find", () => query([{ name: "Electrical", slug: "electrical" }]));
-  t.mock.method(Service, "distinct", async (_, filter) => {
-    assert.deepEqual(filter.categorySlug.$in, ["electrical"]);
-    return ["fan"];
-  });
+  t.mock.method(Service, "find", () => query([
+    { _id: "fan", id: "fan", title: "Fan installation", categorySlug: "electrical" },
+  ]));
 }
 
 test("area search and coverage exclude suspended users and expose no provider details", async t => {
@@ -47,7 +46,7 @@ test("area search and coverage exclude suspended users and expose no provider de
   assert.deepEqual((await (await get(path)).json()).categorySlugs, []);
   active = true;
   const result = await (await get(path)).json();
-  assert.deepEqual(Object.keys(result).sort(), ["areas", "categorySlugs"]);
+  assert.deepEqual(Object.keys(result).sort(), ["areas", "categorySlugs", "serviceIds"]);
   assert.deepEqual(result.categorySlugs, ["electrical"]);
 });
 
@@ -131,11 +130,7 @@ test("an approved AC skill enables checkout and matching without opening unrelat
     },
   }));
   t.mock.method(User, "distinct", async () => ["worker"]);
-  t.mock.method(Service, "distinct", async (_, filter) => {
-    assert.deepEqual(filter.categorySlug.$in, ["ac-cooling", "electrical"]);
-    return [ac._id];
-  });
-  t.mock.method(Service, "find", () => ({ lean: async () => [ac] }));
+  t.mock.method(Service, "find", () => ({ ...query([ac]), lean: async () => [ac] }));
   t.mock.method(Booking, "updateMany", async () => {});
   t.mock.method(Booking, "findOne", () => ({ lean: async () => null }));
   t.mock.method(Booking, "exists", () => ({ session: async () => false }));
@@ -152,4 +147,36 @@ test("an approved AC skill enables checkout and matching without opening unrelat
   worker.skills = ["AC accessories sales"];
   await assert.rejects(book("395009"), { code: "SERVICE_UNAVAILABLE" });
   assert.equal(insert.mock.callCount(), 3);
+});
+
+test("live category and service names drive identical coverage and claim eligibility", async t => {
+  const { availableServices } = require("../src/services/job-offers");
+  const worker = { ...provider, userId: "worker", tradeCategory: "Other" };
+  const categories = [{ slug: "computer-repair", name: "Computer repair" }];
+  const services = [
+    { _id: "pc", id: "pc", title: "Computer & Laptop Repair", categorySlug: "computer-repair" },
+    { _id: "server", id: "server", title: "Server maintenance", categorySlug: "computer-repair" },
+  ];
+  t.mock.method(Category, "find", () => query(categories));
+  t.mock.method(Service, "find", () => query(services));
+  t.mock.method(Provider, "find", () => query([worker]));
+  t.mock.method(User, "distinct", async () => ["worker"]);
+  async function check(skills, expected) {
+    worker.skills = skills;
+    assert.deepEqual((await availableServices("395009")).map(s => s.id), expected);
+    const filter = await offerFilter(worker, now());
+    assert.deepEqual(filter?.serviceId.$in ?? [], expected);
+  }
+  await check(["Computer technician"], ["pc", "server"]);
+  await check(["Computer and Laptop Repair"], ["pc"]);
+  await check(["Laptop repair specialist"], ["pc"]);
+  await check(["Repair"], []);
+  await check(["Laptop sales"], []);
+  categories.push({ name: "Garden care", slug: "garden-care" });
+  services.push({ _id: "tree", id: "tree", title: "Tree pruning", categorySlug: "garden-care" },
+    { _id: "lawn", id: "lawn", title: "Lawn mowing", categorySlug: "garden-care" });
+  await check(["Tree pruning", "Laptop repair"], ["pc", "tree"]);
+  await check(["Garden care"], ["tree", "lawn"]);
+  categories.pop();
+  await check(["Tree pruning"], []);
 });

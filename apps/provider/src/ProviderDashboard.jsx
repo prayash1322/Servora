@@ -26,11 +26,17 @@ export function ProviderDashboard({ provider, jobs, documents, activeBookings })
 
   return (
     <div className="provider-board">
+      {provider.verificationStatus === 'suspended' && <section className="provider-panel" role="alert">
+        <h2>Provider access suspended</h2><p>{provider.suspensionReason}</p>
+      </section>}
       {activeBookings}
       <dl className="sv-dash-metrics">
         <div className="sv-dash-metric" data-tone="booking"><dt>Active jobs</dt><dd>{jobs?.active ?? 0}</dd><dd>Assigned or in progress</dd></div>
         <div className="sv-dash-metric" data-tone="success"><dt>Completed jobs</dt><dd>{jobs?.completed ?? 0}</dd><dd>All time</dd></div>
-        <div className="sv-dash-metric" data-tone="review"><dt>Documents approved</dt><dd>{approvedDocuments}</dd><dd>{documents.length} submitted</dd></div>
+        {verified ? <div className="sv-dash-metric" data-tone="review"><dt>Customer rating</dt>
+          <dd>{jobs?.ratings ? jobs.ratings.average.toFixed(1) + ' / 5' : 'Unrated'}</dd>
+          <dd>{jobs?.ratings ? jobs.ratings.count + ' ratings · Latest first: ' + jobs.ratings.latest.join(', ') : 'No ratings yet'}</dd></div>
+          : <div className="sv-dash-metric" data-tone="review"><dt>Documents approved</dt><dd>{approvedDocuments}</dd><dd>{documents.length} submitted</dd></div>}
         <div className="sv-dash-metric"><dt>Availability</dt><dd className="provider-metric-state">{availability}</dd><dd><a className="provider-link" href="#verification">{verified ? 'Manage availability' : 'Review verification'}</a></dd></div>
       </dl>
       <section className="provider-panel" aria-labelledby="provider-activity">

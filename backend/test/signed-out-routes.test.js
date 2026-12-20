@@ -30,7 +30,7 @@ test("signed-out requests cannot reach protected operations", async t => {
       "bookings", "bookings/id/rating", "payments/create-order", "payments/verify", "quotes/provider/id",
     ],
     PATCH: [
-      "admin/providers/id/approve", "admin/providers/id/documents/doc", "admin/bookings/id/assign",
+      "admin/providers/id/approve", "admin/providers/id/suspend", "admin/providers/id/restore", "admin/providers/id/documents/doc", "admin/bookings/id/assign",
       "admin/catalog/services/id/pricing", "admin/catalog/services/id/status",
       "providers/availability", "provider/jobs/id/claim", "provider/jobs/id/accept", "bookings/id/cancel", "quotes/customer/id",
     ],

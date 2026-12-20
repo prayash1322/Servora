@@ -64,6 +64,29 @@ function ServicePins({ validation, initial = [] }) {
   </div>
 }
 
+function SkillField() {
+  const [services, setServices] = useState([])
+  useEffect(() => {
+    const controller = new AbortController()
+    api.get('/services', { signal: controller.signal })
+      .then(({ data }) => setServices(data.services))
+      .catch(() => {}) // Manual entry remains available when the catalog is offline.
+    return () => controller.abort()
+  }, [])
+  return <div>
+    {services.length > 0 && <fieldset className="service-skills">
+      <legend>Service skills</legend>
+      {services.map(service => <label key={service.id}>
+        <input type="checkbox" name="catalogSkills" value={service.title} />
+        {service.title}
+      </label>)}
+    </fieldset>}
+    <label>Other skills (optional)
+      <input name="skills" placeholder="Separate skills with commas" />
+    </label>
+  </div>
+}
+
 function TradeField({ validation }) {
   const [categories, setCategories] = useState([])
   useEffect(() => {
@@ -98,7 +121,7 @@ function Profile({ provider, busy, save, saveAreas }) {
     save({
       tradeCategory: form.get('tradeCategory').trim(),
       experienceYears: Number(form.get('experienceYears')),
-      skills: listValues(form.get('skills')),
+      skills: [...new Set([...form.getAll('catalogSkills'), ...listValues(form.get('skills'))])],
       servicePinCodes: listValues(form.get('servicePinCodes')),
     })
   }
@@ -127,7 +150,7 @@ function Profile({ provider, busy, save, saveAreas }) {
           <TradeField validation={validation}/>
           <div><label>Years of experience<input name="experienceYears" type="number" min="0" max="80" required {...validation.field('experienceYears')} /></label>{validation.error('experienceYears')}</div>
           <ServicePins validation={validation}/>
-          <label>Skills <small>(optional)</small><input name="skills" placeholder="Leak detection, tap installation" /></label>
+          <SkillField/>
         </fieldset>
         <button type="submit" className="primary" disabled={busy}>{busy ? 'Saving…' : 'Save profile'}</button>
       </form>

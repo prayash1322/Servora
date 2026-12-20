@@ -5,6 +5,7 @@ const { loadEnv } = require("../config/env");
 const { createImageKitService } = require("../services/imagekit.service");
 const HttpError = require("../utils/http-error");
 
+const providerRatings = require("../services/provider-ratings");
 const providerStatuses = new Set(["pending", "approved", "rejected", "suspended"]);
 const documentFields = "documentType verificationStatus reviewReason reviewedBy reviewedAt createdAt";
 const decisionSchema = z.enum(["approve", "reject"]);
@@ -44,7 +45,10 @@ async function list(req, res, next) {
     const status = req.query.status || "pending";
     if (!providerStatuses.has(status)) throw new HttpError(400, "INVALID_STATUS", "Invalid provider status");
     res.set("Cache-Control", "private, no-store");
-    return res.json({ providers: await Provider.find({ verificationStatus: status }).sort({ createdAt: 1 }).lean() });
+    const providers = await Provider.find({ verificationStatus: status }).sort({ createdAt: 1 }).lean();
+    const ratings = await providerRatings(providers.map(p => p._id));
+    for (const provider of providers) provider.ratingSummary = ratings.get(String(provider._id)) || null;
+    return res.json({ providers });
   } catch (error) { return next(error); }
 }
 
@@ -95,9 +99,28 @@ async function reviewDocument(req, res, next) {
   } catch (error) { return next(error); }
 }
 
+async function changeAccess(req, res, _id) {
+  const action = req.params.decision;
+  const suspend = action === "suspend";
+  const reason = reasonSchema.safeParse(req.body?.reason);
+  if (!reason.success) throw new HttpError(400, "REVIEW_REASON_REQUIRED", "Enter a reason of 1 to 500 characters");
+  const filter = suspend
+    ? { _id, verificationStatus: "approved", isVerified: true }
+    : { _id, verificationStatus: "suspended", suspensionReason: { $exists: true } };
+  const updated = await Provider.findOneAndUpdate(filter, {
+    $set: { verificationStatus: suspend ? "suspended" : "approved", isVerified: !suspend,
+      isAvailable: false, ...(suspend ? { suspensionReason: reason.data } : {}) },
+    ...(!suspend && { $unset: { suspensionReason: 1 } }),
+    $push: { accessHistory: { action, reason: reason.data, admin: req.admin.email, at: new Date() } },
+  }, { returnDocument: "after", runValidators: true }).lean();
+  if (!updated) throw new HttpError(409, "ACCESS_CHANGED", "Provider status changed. Refresh and try again.");
+  return res.json({ status: updated.verificationStatus });
+}
+
 async function decide(req, res, next) {
   try {
     const _id = requireId(req.params.id, "PROVIDER_NOT_FOUND");
+    if (["suspend", "restore"].includes(req.params.decision)) return await changeAccess(req, res, _id);
     const decision = readDecision(req.params.decision, req.body?.reason);
     const provider = await Provider.findById(_id).lean();
     if (!provider) throw new HttpError(404, "PROVIDER_NOT_FOUND", "Provider not found");
