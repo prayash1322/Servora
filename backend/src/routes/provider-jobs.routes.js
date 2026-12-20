@@ -1,3 +1,4 @@
+const requireApprovedProvider = require("../middleware/require-approved-provider");
 const express = require("express");
 const mongoose = require("mongoose");
 const { rateLimit } = require("express-rate-limit");
@@ -28,13 +29,7 @@ function createProviderJobsRouter({ authenticate = auth, notify = sendBookingEma
     legacyHeaders: false,
   });
 
-  router.use(authenticate, requireRole("provider"), async (req, res, next) => {
-    res.set("Cache-Control", "private, no-store");
-    const provider = await Provider.findOne({ userId: req.user._id, verificationStatus: "approved", isVerified: true }).select("_id").lean();
-    if (!provider) throw new HttpError(403, "PROVIDER_NOT_VERIFIED", "Provider approval is required to access jobs");
-    req.providerId = provider._id;
-    next();
-  });
+  router.use(authenticate, requireRole("provider"), requireApprovedProvider);
 
   router.get("/", async (req, res) => {
     const input = listSchema.safeParse(req.query);

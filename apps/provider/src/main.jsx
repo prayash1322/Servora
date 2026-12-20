@@ -26,6 +26,46 @@ function ProviderAccess() {
   </main>
 }
 
+function ProviderGate({ children }) {
+  const { getToken } = useAuth()
+  const [state, setState] = useState('loading')
+  const [revision, setRevision] = useState(0)
+  useEffect(() => {
+    const controller = new AbortController()
+    async function check() {
+      try {
+        const token = await getToken()
+        if (!token) throw new Error()
+        const response = await fetch((import.meta.env.VITE_API_BASE_URL || '/api') + '/me/ensure', {
+          method:'POST', headers:{ Authorization:'Bearer ' + token },
+          signal:AbortSignal.any([controller.signal, AbortSignal.timeout(60000)]),
+        })
+        if (response.status === 403) return setState('blocked')
+        if (!response.ok) throw new Error()
+        const { user } = await response.json()
+        if (!controller.signal.aborted) setState(user?.role === 'provider' ? 'provider' : 'blocked')
+      } catch {
+        if (!controller.signal.aborted) setState('error')
+      }
+    }
+    check()
+    return () => controller.abort()
+  }, [getToken, revision])
+  if (state === 'provider') return children
+  if (state === 'loading') return <main className="workspace"><AccessSkeleton/></main>
+  const web = import.meta.env.VITE_STOREFRONT_URL || (import.meta.env.DEV ? location.protocol+'//'+location.hostname+':5173' : '')
+  return <main className="workspace"><section className="panel access">
+    <AccountMenu/>
+    {state === 'blocked' ? <>
+      <h1>Provider account required</h1>
+      {web && <a href={web}>Return to Servora</a>}
+    </> : <>
+      <p role="alert">Couldn’t check your account.</p>
+      <button onClick={() => { setState('loading'); setRevision(n => n + 1) }}>Try again</button>
+    </>}
+  </section></main>
+}
+
 function Portal() {
   const { isLoaded, isSignedIn, userId } = useAuth()
   const [view, setView] = useState(activeView)
@@ -39,7 +79,7 @@ function Portal() {
   }, [])
 
   if (isSignedIn) return (
-    <div className="sv-dashboard provider-shell">
+    <ProviderGate key={userId}><div className="sv-dashboard provider-shell">
       <a href="#provider-content" className="provider-skip">Skip to content</a>
       <aside className="sv-dash-sidebar">
         <a className="sv-dash-brand" href="#dashboard" aria-label="Servora provider dashboard"><img src={wordmark} alt="Servora" width="106" height="22" /></a>
@@ -53,7 +93,7 @@ function Portal() {
         <header className="sv-dash-topbar"><span className="provider-context">Provider portal</span><ThemeButton/><AccountMenu /></header>
         <Suspense fallback={<AccessSkeleton/>}><Workspace key={userId} view={view} /></Suspense>
       </div>
-    </div>
+    </div></ProviderGate>
   )
   return (
     <>

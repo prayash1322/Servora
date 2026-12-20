@@ -18,14 +18,14 @@ test("sign-in sync imports verified users once and preserves existing profiles",
   t.mock.method(User, "findOneAndUpdate", async (filter, update, options) => {
     assert.equal(filter.clerkUserId, "signed-in");
     assert.equal(options.upsert, true);
-    return update.$setOnInsert;
+    return { status: "active", ...update.$setOnInsert };
   });
   const run = () => ensureProfile({ clerkUserId: "signed-in" }, { json({ user }) { profile = user; } }, e => { throw e; });
   await run();
   assert.equal(profile.role, "customer");
   assert.equal(profile.name, "Sam");
   profile.status = "suspended";
-  await run();
+  await assert.rejects(run, { status: 403, code: "USER_SUSPENDED" });
   assert.equal(lookup.mock.callCount(), 1);
   assert.equal(profile.status, "suspended");
   profile = null;
@@ -99,9 +99,9 @@ test("first provider sync resolves verified primary email without a custom token
   t.mock.method(User, "findOne", async () => null);
   const clerkUser = t.mock.method(clerkClient.users, "getUser", async (id) => {
     assert.equal(id, "user_from_clerk");
-    return { primaryEmailAddress: { emailAddress: "provider@servora.test", verification: { status: "verified" } } };
+    return { createdAt: Date.now(), unsafeMetadata: { signupRole: "provider" }, primaryEmailAddress: { emailAddress: "provider@servora.test", verification: { status: "verified" } } };
   });
-  t.mock.method(User, "findOneAndUpdate", (_query, { $set }) => ({ lean: async () => $set }));
+  t.mock.method(User, "findOneAndUpdate", async (_query, { $setOnInsert }) => ({ status: "active", ...$setOnInsert }));
   let response;
   await syncProfile({ clerkUserId: "user_from_clerk", clerkClaims: {}, body: { role: "provider" } }, {
     status(code) { assert.equal(code, 201); return this; },
@@ -125,4 +125,31 @@ test("customer operations reject active providers", async t => {
   const error = await new Promise(resolve => requireRole("customer")({ clerkUserId: "provider" }, {}, resolve));
   assert.equal(error.status, 403);
   assert.equal(error.code, "ROLE_FORBIDDEN");
+});
+
+test("customer profiles cannot opt into provider access through sync", async t => {
+  t.mock.method(User, "findOne", async () => ({ role: "customer", status: "active" }));
+  await assert.rejects(syncProfile({ clerkUserId: "customer", body: { role: "provider" } },
+    {}, error => { throw error; }), { status: 403, code: "ROLE_FORBIDDEN" });
+});
+
+test("provider quotes require an approved profile and use its assignment ID", async t => {
+  const approved = require("../src/middleware/require-approved-provider");
+  const { addQuote } = require("../src/controllers/quote.controller");
+  const req = { user: { _id: "account" }, params: { id: "0123456789abcdef01234567" },
+    body: { items: [{ name: "Parts", amount: 50 }] } };
+  let profile = null;
+  t.mock.method(Provider, "findOne", filter => {
+    assert.deepEqual(filter, { userId: "account", verificationStatus: "approved", isVerified: true });
+    return { select: () => ({ lean: async () => profile }) };
+  });
+  const check = () => approved(req, { set() {} }, () => {});
+  await assert.rejects(check, { status: 403, code: "PROVIDER_NOT_VERIFIED" });
+  profile = { _id: "approved-profile" };
+  await check();
+  t.mock.method(Booking, "findOne", async filter => {
+    assert.deepEqual(filter, { _id: req.params.id, providerId: profile._id, status: "in_progress" });
+    return null;
+  });
+  await assert.rejects(addQuote(req, {}, error => { throw error; }), { status: 404 });
 });

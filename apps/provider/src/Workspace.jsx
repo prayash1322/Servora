@@ -3,7 +3,7 @@ import SquishSwitch from '../../../packages/ui/SquishSwitch.jsx'
 import StatusMark from '../../../packages/ui/StatusMark.jsx'
 import SwipeToast from '../../../packages/ui/SwipeToast.jsx'
 import { useCallback, useEffect, useState } from 'react'
-import { useAuth, useUser } from '@clerk/react'
+import { useAuth } from '@clerk/react'
 import { RefreshCw } from 'lucide-react'
 import { useFormValidation } from '../../../packages/theme/useFormValidation'
 import axios from 'axios'
@@ -29,7 +29,7 @@ function Status({ status, children }) {
   return <span className="status" data-status={status}><StatusMark size={14} status={status==='approved'?'done':status==='rejected'?'failed':'pending'}/> {children || labels[status]}</span>
 }
 
-function Profile({ provider, currentRole, busy, save }) {
+function Profile({ provider, busy, save }) {
   const validation = useFormValidation({
     tradeCategory: { required: 'Enter your trade.', invalid: 'Use 2 to 80 characters.', check: (value) => value.length < 2 ? 'Use at least 2 characters.' : '' },
     experienceYears: { required: 'Enter your years of experience.', invalid: 'Enter a whole number between 0 and 80.' },
@@ -70,7 +70,6 @@ function Profile({ provider, currentRole, busy, save }) {
   return (
     <section className="onboarding" aria-labelledby="profile-heading">
       <h2 id="profile-heading">Create your service profile</h2>
-      {currentRole === 'customer' && <p className="muted">Saving this profile switches this account from customer to provider.</p>}
       <form {...validation.formProps} onSubmit={submit} className="form">
         <fieldset disabled={busy}>
           <div><label>Trade<input name="tradeCategory" minLength={2} maxLength={80} required {...validation.field('tradeCategory')} /></label>{validation.error('tradeCategory')}</div>
@@ -160,7 +159,6 @@ export default function Workspace({ view }) {
     window.scrollTo(0, 0)
   }, [view])
   const { getToken } = useAuth()
-  const { user } = useUser()
   const [profile, setProfile] = useState(null)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState(null)
@@ -175,15 +173,11 @@ export default function Workspace({ view }) {
         if (!token) throw new Error('Session missing')
         const config = { signal: controller.signal, headers: { Authorization: `Bearer ${token}` } }
         const empty = { provider: null, documents: [] }
-        const { data } = await api.get('/me', { ...config, timeout: 60_000 }).catch((error) => {
-          if (error.response?.status === 404 && error.response.data?.error?.code === 'PROFILE_NOT_FOUND') return api.post('/me/ensure', {}, config)
-          throw error
-        })
-        const result = data.user?.role === 'provider' ? await api.get('/providers/me', config).catch((error) => {
+        const result = await api.get('/providers/me', config).catch((error) => {
           if (error.response?.status === 404 && error.response.data?.error?.code === 'PROVIDER_PROFILE_NOT_FOUND') return { data: empty }
           throw error
-        }) : { data: empty }
-        if (!controller.signal.aborted) setProfile({ ...result.data, accountRole: data.user?.role })
+        })
+        if (!controller.signal.aborted) setProfile(result.data)
       } catch (error) {
         if (!controller.signal.aborted) setError(failure(error))
       } finally {
@@ -269,9 +263,8 @@ export default function Workspace({ view }) {
         return change((config) => api.post('/providers/kyc', body, config), 'Document submitted for review.')
       }} />}
       <div className={provider ? 'profile-rail' : undefined}>
-        <Profile provider={provider} currentRole={profile.accountRole} busy={busy} save={(input) => {
+        <Profile provider={provider} busy={busy} save={(input) => {
           return change(async (config) => {
-            await api.post('/me/sync', { name: user?.fullName || undefined, role: 'provider' }, config)
             await api.post('/providers/profile', input, config)
           }, 'Profile saved.')
         }} />
