@@ -20,7 +20,7 @@ async function syncProfile(req, res, next) {
       }
       email = address.emailAddress;
     }
-    const user = await User.findOneAndUpdate({ clerkUserId: req.clerkUserId }, { $set: { clerkUserId: req.clerkUserId, email, name: input.name || current?.name, phone: input.phone || current?.phone, role: requestedRole } }, { new: true, upsert: true, runValidators: true, setDefaultsOnInsert: true }).lean();
+    const user = await User.findOneAndUpdate({ clerkUserId: req.clerkUserId }, { $set: { clerkUserId: req.clerkUserId, email, name: input.name || current?.name, phone: input.phone || current?.phone, role: requestedRole } }, { returnDocument: "after", upsert: true, runValidators: true, setDefaultsOnInsert: true }).lean();
     return res.status(current ? 200 : 201).json({ user });
   } catch (error) { return next(error); }
 }
@@ -43,7 +43,7 @@ async function ensureProfile(req, res, next) {
       name: [account.firstName, account.lastName].filter(Boolean).join(" ").slice(0, 120),
       role: account.unsafeMetadata?.signupRole === "provider" ? "provider" : "customer",
       createdAt: new Date(account.createdAt),
-    } }, { new: true, upsert: true, runValidators: true });
+    } }, { returnDocument: "after", upsert: true, runValidators: true });
     return res.json({ user });
   } catch (error) { return next(error); }
 }

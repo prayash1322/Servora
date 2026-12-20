@@ -36,7 +36,7 @@ function createBookingLifecycle({ bookingModel, providerModel, now = () => new D
       $set: { ...set, status },
       $push: { statusHistory: { status, actorId, at } },
       ...(unset ? { $unset: { ...unset, ...(status === "completed" ? { slotKey: 1 } : {}) } } : {}),
-    }, { new: true, runValidators: true });
+    }, { returnDocument: "after", runValidators: true });
   }
 
   async function confirmOtp({ bookingId, providerId, code }, stage) {

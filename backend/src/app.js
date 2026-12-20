@@ -21,6 +21,8 @@ const { createSecurityMiddleware } = require("./middleware/security");
 const errorHandler = require("./middleware/error-handler");
 
 const app = express();
+// Render terminates public requests at its ingress. Never trust the whole forwarded chain.
+if (process.env.RENDER === "true") app.set("trust proxy", 1);
 
 app.disable("x-powered-by");
 const security = createSecurityMiddleware();

@@ -77,7 +77,7 @@ router.patch("/services/:id/pricing", async (req, res) => {
   const pricing = pricingSchema.parse(req.body);
   const service = await Service.findOneAndUpdate(
     { id: serviceSchema.shape.id.parse(req.params.id) },
-    { $set: pricing }, { new: true, runValidators: true }
+    { $set: pricing }, { returnDocument: "after", runValidators: true }
   ).lean();
   if (!service) throw new HttpError(404, "SERVICE_NOT_FOUND", "Service not found");
   res.json({ service });
@@ -85,7 +85,7 @@ router.patch("/services/:id/pricing", async (req, res) => {
 
 router.patch("/services/:id/status", async (req, res) => {
   const active = z.object({ isActive: z.boolean() }).parse(req.body);
-  const service = await Service.findOneAndUpdate({ id: req.params.id }, { $set: active }, { new: true }).lean();
+  const service = await Service.findOneAndUpdate({ id: req.params.id }, { $set: active }, { returnDocument: "after" }).lean();
   if (!service) throw new HttpError(404, "SERVICE_NOT_FOUND", "Service not found");
   res.json({ service });
 });

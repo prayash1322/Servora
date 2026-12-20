@@ -41,7 +41,7 @@ function createPaymentController({
   async function settle(booking, payment, paymentId) {
     const recorded = await paymentModel.findOneAndUpdate({
       _id: payment._id, status: "created", gatewayOrderId: payment.gatewayOrderId,
-    }, { $set: { status: "paid", gatewayPaymentId: paymentId, verifiedAt: new Date() } }, { new: true });
+    }, { $set: { status: "paid", gatewayPaymentId: paymentId, verifiedAt: new Date() } }, { returnDocument: "after" });
     const paid = recorded || await paymentModel.findOne({ _id: payment._id, status: "paid", gatewayPaymentId: paymentId }).lean();
     if (!paid) throw new HttpError(409, "PAYMENT_STATE_CHANGED", "Payment status has changed. Refresh the booking.");
     const update = {
@@ -53,7 +53,7 @@ function createPaymentController({
       if (!changed.modifiedCount) return null;
       if (changed.modifiedCount !== booking.checkoutSize) throw new HttpError(409, "CHECKOUT_CHANGED", "Payment requires review.");
       return bookingModel.findById(booking._id).session(session).lean();
-    }) : await bookingModel.findOneAndUpdate({ _id: booking._id, ...payable }, update, { new: true });
+    }) : await bookingModel.findOneAndUpdate({ _id: booking._id, ...payable }, update, { returnDocument: "after" });
     if (confirmed) await notify(confirmed, "sendPaymentReceipt", { amount: total(confirmed) });
     return confirmed || await ownedBooking(booking._id, booking.userId);
   }
@@ -100,7 +100,7 @@ function createPaymentController({
           const order = await razorpay.createOrder({ amount, currency: "INR", receipt: booking.bookingNumber });
           payment = await paymentModel.findOneAndUpdate({ bookingId: booking._id }, {
             $setOnInsert: { userId: booking.userId, gatewayOrderId: order.id, amount: total(booking), status: "created" },
-          }, { upsert: true, new: true }).lean();
+          }, { upsert: true, returnDocument: "after" }).lean();
         } catch (error) {
           if (error?.code !== 11000) throw error;
           payment = await paymentModel.findOne({ bookingId: booking._id }).lean();

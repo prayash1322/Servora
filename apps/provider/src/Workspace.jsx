@@ -175,7 +175,7 @@ export default function Workspace({ view }) {
         if (!token) throw new Error('Session missing')
         const config = { signal: controller.signal, headers: { Authorization: `Bearer ${token}` } }
         const empty = { provider: null, documents: [] }
-        const { data } = await api.get('/me', config).catch((error) => {
+        const { data } = await api.get('/me', { ...config, timeout: 60_000 }).catch((error) => {
           if (error.response?.status === 404 && error.response.data?.error?.code === 'PROFILE_NOT_FOUND') return api.post('/me/ensure', {}, config)
           throw error
         })

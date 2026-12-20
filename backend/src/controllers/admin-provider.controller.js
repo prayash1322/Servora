@@ -85,7 +85,7 @@ async function reviewDocument(req, res, next) {
     const document = await KycDocument.findOneAndUpdate(
       { ...filter, verificationStatus: "pending" },
       { $set: { ...decision, reviewedBy: req.admin.email, reviewedAt: new Date() } },
-      { new: true, runValidators: true },
+      { returnDocument: "after", runValidators: true },
     ).lean();
     if (!document) {
       if (!await KycDocument.exists(filter)) throw new HttpError(404, "KYC_DOCUMENT_NOT_FOUND", "Document not found");
@@ -124,7 +124,7 @@ async function decide(req, res, next) {
     if (approved) update.$unset = { rejectionReason: 1 };
     else update.$set.rejectionReason = decision.reviewReason;
 
-    const updated = await Provider.findOneAndUpdate({ _id, verificationStatus: "pending" }, update, { new: true, runValidators: true }).lean();
+    const updated = await Provider.findOneAndUpdate({ _id, verificationStatus: "pending" }, update, { returnDocument: "after", runValidators: true }).lean();
     if (!updated) throw new HttpError(409, "PROVIDER_ALREADY_REVIEWED", "This application is no longer pending");
     return res.json({ provider: updated });
   } catch (error) { return next(error); }

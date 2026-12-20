@@ -80,7 +80,7 @@ async function forward(request: NextRequest, context: RouteContext, method: keyo
     }
     const upstream = await fetch(url, {
       method, headers, body, cache: 'no-store', redirect: 'error',
-      signal: AbortSignal.timeout(path === 'admin/auth/me' ? 4000 : 10000),
+      signal: AbortSignal.timeout(path === 'admin/auth/me' ? 60_000 : upload ? 30_000 : 10_000),
     })
     const output = new Headers(noStore)
     output.set('content-type', upstream.headers.get('content-type') ?? 'application/json')

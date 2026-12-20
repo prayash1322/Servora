@@ -6,7 +6,7 @@ async function read(path, params = {}, signal) {
   for (const [key, value] of Object.entries(params)) {
     if (value != null) url.searchParams.set(key, value)
   }
-  const timeout = AbortSignal.timeout(6000)
+  const timeout = AbortSignal.timeout(60_000)
   const response = await fetch(url, { signal: signal ? AbortSignal.any([signal, timeout]) : timeout })
   if (!response.ok) throw Object.assign(new Error('Catalog request failed'), { status: response.status })
   return response.json()

@@ -2,6 +2,9 @@ button.sv-avatar {
   display:grid;
   place-items:center;
   flex:none;
+  box-sizing:border-box;
+  overflow:hidden;
+  aspect-ratio:1;
   width:36px;
   height:36px;
   padding:0;
@@ -13,7 +16,7 @@ button.sv-avatar {
   font-weight:600;
   cursor:pointer;
 }
-button.sv-avatar img {width:36px;height:36px;border-radius:50%;object-fit:cover}
+button.sv-avatar img {display:block;width:100%;height:100%;min-width:0;min-height:0;border-radius:50%;object-fit:cover}
 .sv-account-menu[popover] {
   position:fixed;
   inset:auto clamp(12px, var(--account-right), 100vw - 312px) auto auto;

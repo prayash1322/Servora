@@ -3,7 +3,7 @@ import { Toggle } from '@animate-ui/react/primitives/base-ui/toggle'
 import { Check, ShoppingBag, Plus } from 'lucide-react'
 import { CartContext, useCart } from '../lib/cart.js'
 import { useServices } from '../hooks/useCatalog.js'
-import { InlineSkeleton } from '../../../packages/ui/Skeletons.jsx'
+
 
 const CartDrawer = lazy(() => import('./CartDrawer.jsx'))
 const SwipeToast = lazy(() => import('../../../packages/ui/SwipeToast.jsx'))
@@ -34,8 +34,10 @@ export function CartProvider({ children }) {
   }
   return <CartContext.Provider value={{ items, isPending, isError, refetch, toggle, clear:()=>setIds([]), show }}>
     {children}
-    <Suspense fallback={<div className="sv-notice"><InlineSkeleton label="Opening cart" width={160} height={40}/></div>}>
+    <Suspense fallback={null}>
     {toast && !open && <div className="sv-notice"><SwipeToast inline key={toast} title={toast} duration={2400} closeButton onClose={()=>setToast('')} /></div>}
+    </Suspense>
+    <Suspense fallback={<div className="sv-notice cart-opening" role="status">Opening cart…</div>}>
     {mounted && <CartDrawer {...{open,setOpen,setToast,items,ids,toggle,isPending,isError,refetch}}/>}
     </Suspense>
   </CartContext.Provider>

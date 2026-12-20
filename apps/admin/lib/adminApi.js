@@ -14,7 +14,7 @@ const data = (request) => request.then((response) => response.data)
 export const adminApi = {
   async session(signal) {
     try {
-      return (await data(http.get('/admin/auth/me', { signal }))).admin
+      return (await data(http.get('/admin/auth/me', { signal, timeout: 65_000 }))).admin
     } catch (error) {
       if (error.response?.status === 401) return null
       throw error
@@ -37,7 +37,7 @@ export const adminApi = {
   addOffer: input => data(http.post('/admin/catalog/offers',input)),
   enableOffer: input => data(http.post('/admin/catalog/offers/status',input)),
   createCategory: (category) => data(http.post('/admin/catalog/categories', category)),
-  createService: (service) => data(http.post('/admin/catalog/services', service)),
+  createService: (service) => data(http.post('/admin/catalog/services', service, { timeout: 35_000 })),
 }
 
 export function adminError(error) {
