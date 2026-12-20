@@ -1,3 +1,4 @@
+import NotFound from '../../../packages/ui/NotFound.jsx'
 import CatalogError from '../components/catalog/CatalogError.jsx'
 import { VisitSkeleton } from '../components/StoreSkeletons.jsx'
 import Offer from '../components/Offer.jsx'
@@ -120,7 +121,8 @@ function BookingForm({ previousAddress, addressUnavailable }) {
     <CatalogError retry={serviceId ? refetch : cart.refetch}/>
   </main>
   if (serviceId ? isPending : cart.isPending) return <VisitSkeleton schedule/>
-  if (!items.length && !review) return <main className="store-frame catalog-page"><h1>{serviceId?'Service unavailable':'Your cart is empty'}</h1><Link className="store-text-link" to="/services">Browse services</Link></main>
+  if (!items.length && !review && serviceId) return <main id="main-content"><NotFound service /></main>
+  if (!items.length && !review) return <main className="store-frame catalog-page"><h1>Your cart is empty</h1><Link className="store-text-link" to="/services">Browse services</Link></main>
   return <main className="store-frame catalog-page" id="main-content">
     <Link to={service ? `/services/${service.slug || service.id}` : "/services"} className="store-text-link"><ArrowLeft size={16} aria-hidden="true" />{service?.title || "Services"}</Link>
     <form className="store-detail-layout" hidden={Boolean(review)} {...validation.formProps} onSubmit={submit}>

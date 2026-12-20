@@ -1,3 +1,4 @@
+import NotFound from '../../../packages/ui/NotFound.jsx'
 import AuthCallback from '../../../packages/ui/AuthCallback.jsx'
 import { AccessSkeleton } from '../../../packages/ui/Skeletons.jsx'
 import ThemeButton from '../../../packages/ui/ThemeButton.jsx'
@@ -107,6 +108,9 @@ function Portal() {
   )
 }
 
-createRoot(document.getElementById('root')).render(publishableKey
+const root = createRoot(document.getElementById('root'))
+if (!['/', '/sso-callback'].includes(location.pathname)) {
+  root.render(<main><NotFound back="Back to provider portal" /></main>)
+} else root.render(publishableKey
   ? <ClerkProvider publishableKey={publishableKey} appearance={{ variables: { colorDanger: '#aa2436' } }}>{location.pathname === '/sso-callback' ? <AuthCallback/> : <Portal />}</ClerkProvider>
   : <main className="workspace"><section className="panel access"><h1>Provider sign-in</h1><p role="alert">Clerk sign-in is unavailable.</p></section></main>)

@@ -1,3 +1,4 @@
+import NotFound from '../../../packages/ui/NotFound.jsx'
 import { RouteSkeleton } from '../components/StoreSkeletons.jsx'
 import CustomerRoutes from './CustomerRoutes.jsx'
 import { createBrowserRouter, Link } from 'react-router-dom'
@@ -20,6 +21,7 @@ export const router = createBrowserRouter([
     hydrateFallbackElement: <div className="storefront"><RouteSkeleton/></div>,
     children: [
       { index: true, element: <LandingPage /> },
+      { path: '*', element: <main id="main-content"><NotFound /></main> },
       { path: 'services', lazy: async () => ({ Component: (await import('../pages/ServiceExplorerPage.jsx')).default }) },
       { path: 'services/:slug', lazy: async () => ({ Component: (await import('../pages/ServiceDetailPage.jsx')).default }) },
       { path: 'terms', lazy: async () => ({ Component: (await import('../pages/Terms.jsx')).default }) },

@@ -1,3 +1,4 @@
+import NotFound from '../../../packages/ui/NotFound.jsx'
 import CatalogError from '../components/catalog/CatalogError.jsx'
 import { PageTransitionShared } from '../../../packages/ui/PageTransition'
 import { VisitSkeleton } from '../components/StoreSkeletons.jsx'
@@ -19,7 +20,7 @@ export default function ServiceDetailPage() {
   const coverage = useCoverage(pin, service ? [service] : [])
   if (isPending) return <VisitSkeleton/>
   if (isError) return <main className="store-frame catalog-page"><CatalogError retry={refetch}/></main>
-  if (!service) return <main className="store-frame catalog-page"><h1>Service unavailable</h1><Link className="store-text-link" to="/services">Browse services</Link></main>
+  if (!service) return <main id="main-content"><NotFound service /></main>
   const image = serviceImage(service)
 
   return <main className="store-frame catalog-page" id="main-content">

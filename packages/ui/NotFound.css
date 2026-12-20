@@ -1,0 +1,59 @@
+.sv-missing {
+  --ink: #182236;
+  --muted: #53627a;
+  --accent: #274690;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  min-height: 65svh;
+  padding: 3rem 1rem;
+  text-align: center;
+  font-family: 'DM Sans Variable', system-ui, sans-serif;
+}
+
+[data-servora-theme="dark"] .sv-missing {
+  --ink: #f2f6ff;
+  --muted: #bccae1;
+  --accent: #a5c1ff;
+}
+
+.sv-missing > svg {
+  width: min(54vw, 236px);
+  color: var(--accent);
+  margin-bottom: 24px;
+}
+
+.sv-missing h1 {
+  color: var(--ink);
+  margin: 0;
+  font-size: clamp(1.65rem, 4vw, 2.25rem);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -.035em;
+}
+
+.sv-missing p {
+  max-width: 34ch;
+  margin: 12px 0 24px;
+  color: var(--muted);
+  font-size: 1rem;
+  line-height: 1.5;
+  text-wrap: balance;
+}
+
+.sv-missing a {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 20px;
+  background: var(--accent);
+  color: white;
+  border-radius: 10px;
+  font-size: 1rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+[data-servora-theme="dark"] .sv-missing a { color: #101927; }
+.sv-missing a:hover { filter: brightness(.91); }
+.sv-missing a:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
