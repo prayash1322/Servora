@@ -1,2 +1,29 @@
-const express = require("express"); const { z } = require("zod"); const router = express.Router(); const locations = [{ city: "Surat", area: "Adajan", pinCode: "395009" }, { city: "Surat", area: "Vesu", pinCode: "395007" }, { city: "Surat", area: "City Light", pinCode: "395007" }, { city: "Surat", area: "Athwa", pinCode: "395001" }];
-router.get("/search", (req, res) => { const query = z.string().trim().min(2).safeParse(req.query.q || ""); if (!query.success) return res.json({ locations: [] }); const q = query.data.toLowerCase(); return res.json({ locations: locations.filter((item) => `${item.area} ${item.city} ${item.pinCode}`.toLowerCase().includes(q)) }); }); module.exports = router;
+const router = require("express").Router();
+const { availableCategories } = require("../services/job-offers");
+const pins = require("../services/surat-pins.json");
+
+const locations = Object.entries(pins).flatMap(([pinCode, areas]) =>
+  areas.map(area => ({ city: "Surat", area, pinCode })));
+
+router.get("/search", (req, res) => {
+  const q = typeof req.query.q === "string" ? req.query.q.trim().toLowerCase() : "";
+  if (q.length < 2 || q.length > 80) return res.json({ locations: [] });
+  const matches = locations.filter(item => item.pinCode.startsWith(q)
+    || item.area.toLowerCase().includes(q) || q === "surat");
+  const results = q === "surat" || /^\d{2,5}$/.test(q)
+    ? [...new Map(matches.map(item => [item.pinCode, item])).values()]
+    : matches;
+  res.json({ locations: results.slice(0, 80) });
+});
+
+router.get("/availability", async (req, res) => {
+  const { pinCode } = req.query;
+  if (typeof pinCode !== "string" || !/^[1-9]\d{5}$/.test(pinCode)) {
+    return res.status(400).json({ message: "Enter a six-digit PIN code." });
+  }
+  res.set("Cache-Control", "no-store").json({
+    areas: pins[pinCode] || [], categorySlugs: await availableCategories(pinCode),
+  });
+});
+
+module.exports = router;

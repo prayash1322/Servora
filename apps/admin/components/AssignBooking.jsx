@@ -19,23 +19,23 @@ export function AssignBooking({ booking }) {
     enabled: open,
   })
   const assign = useMutation({
-    mutationFn: () => adminApi.assignBooking(booking.id, selected),
+    mutationFn: () => adminApi.assignBooking(booking.id, selected, booking.providerId ?? undefined),
   })
   const emailStatus = assign.data?.emailStatus
   if (assign.isSuccess) return <p className="ops-muted" role="status">{emailStatus === 'submitted'
     ? 'Assigned. Confirmation email submitted.' : 'Assigned. Confirmation email could not be sent.'}</p>
-  if (!open) return <button type="button" className="ops-button" onClick={() => setOpen(true)}>Assign provider</button>
+  if (!open) return <button type="button" className="ops-button" onClick={() => setOpen(true)}>{booking.providerId ? 'Reassign provider' : 'Assign provider'}</button>
 
   return <form className="ops-form" {...validation.formProps} onSubmit={(event) => {
     event.preventDefault()
     if (assign.isPending || providers.isPending || providers.isError || !validation.validate(event.currentTarget)) return
-    assign.mutate(undefined, { onSuccess: () => client.invalidateQueries({ queryKey: ['admin-data', 'overview'], refetchType: 'none' }) })
+    assign.mutate(undefined, { onSuccess: () => client.invalidateQueries({ queryKey: ['admin-data', 'overview'] }) })
   }}>
     <label htmlFor={`provider-${booking.id}`}>Verified provider</label>
     {providers.isPending ? <InlineSkeleton label="Loading providers" height={40}/> : <select id={`provider-${booking.id}`} name="provider" value={selected} onChange={(event) => setSelected(event.target.value)} {...validation.field('provider')}
       required disabled={providers.isPending || assign.isPending}>
       <option value="">Choose a provider</option>
-      {providers.data?.providers.filter((provider) => provider.isVerified).map((provider) =>
+      {providers.data?.providers.filter((provider) => provider.isVerified && provider._id !== booking.providerId).map((provider) =>
         <option value={provider._id} key={provider._id}>{provider.tradeCategory} · {provider._id.slice(-6)}</option>)}
     </select>}
     {validation.error('provider')}

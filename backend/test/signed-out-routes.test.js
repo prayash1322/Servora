@@ -31,7 +31,7 @@ test("signed-out requests cannot reach protected operations", async t => {
     PATCH: [
       "admin/providers/id/approve", "admin/providers/id/documents/doc", "admin/bookings/id/assign",
       "admin/catalog/services/id/pricing", "admin/catalog/services/id/status",
-      "providers/availability", "provider/jobs/id/accept", "bookings/id/cancel", "quotes/customer/id",
+      "providers/availability", "provider/jobs/id/claim", "provider/jobs/id/accept", "bookings/id/cancel", "quotes/customer/id",
     ],
   };
   for (const [method, paths] of Object.entries(routes)) {

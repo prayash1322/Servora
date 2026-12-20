@@ -29,4 +29,4 @@ function prepareCart(items, services, address, now = Date.now()) {
   });
 }
 
-module.exports = { prepareCart };
+module.exports = { prepareCart, times };

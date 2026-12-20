@@ -18,7 +18,11 @@ function createAdminBookingsRouter({ authenticate = requireAdminSession, notify 
     if (![id, providerId].every((value) => typeof value === "string" && mongoose.isObjectIdOrHexString(value))) {
       throw new HttpError(400, "ASSIGNMENT_INVALID", "Choose a valid booking and provider");
     }
-    const booking = await lifecycle.assign({ bookingId: id, providerId, actorId: req.admin.email });
+    const previousProviderId = req.body?.previousProviderId;
+    if (previousProviderId !== undefined && (typeof previousProviderId !== "string" || !mongoose.isObjectIdOrHexString(previousProviderId))) {
+      throw new HttpError(400, "ASSIGNMENT_INVALID", "Invalid previous assignment.");
+    }
+    const booking = await lifecycle.assign({ bookingId: id, providerId, previousProviderId, actorId: req.admin.email });
     const emailStatus = await notify(booking, "sendBookingConfirmation");
     return res.set("Cache-Control", "private, no-store").json({ booking: providerJob(booking), emailStatus });
   });

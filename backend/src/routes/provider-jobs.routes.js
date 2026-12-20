@@ -12,6 +12,7 @@ const { sendBookingEmail } = require("../services/resend.service");
 const { providerJob, jobFields, activeJobStatuses } = require("../utils/provider-job");
 const HttpError = require("../utils/http-error");
 
+const { offerFilter } = require("../services/job-offers");
 const pageSize = 12;
 const listSchema = z.object({
   view: z.enum(["active", "history"]).default("active"),
@@ -35,9 +36,11 @@ function createProviderJobsRouter({ authenticate = auth, notify = sendBookingEma
     const input = listSchema.safeParse(req.query);
     if (!input.success) throw new HttpError(400, "JOB_LIST_INVALID", "Choose a valid job view and page");
     const { view, page } = input.data;
-    const match = { providerId: req.providerId, status: { $in: view === "active" ? activeJobStatuses : ["completed", "cancelled"] } };
+    const owned = { providerId: req.providerId, status: { $in: view === "active" ? activeJobStatuses : ["completed", "cancelled"] } };
+    const offers = view === "active" ? await offerFilter(req.provider) : null;
+    const match = offers ? { $or: [owned, offers] } : owned;
     const [jobs, total] = await Promise.all([
-      Booking.find(match).select(`${jobFields} completionOtpExpiresAt`).sort({ createdAt: -1, _id: -1 }).skip((page - 1) * pageSize).limit(pageSize).lean(),
+      Booking.find(match).select(`${jobFields} completionOtpExpiresAt address.pinCode`).sort({ createdAt: -1, _id: -1 }).skip((page - 1) * pageSize).limit(pageSize).lean(),
       Booking.countDocuments(match),
     ]);
     res.json({ jobs: jobs.map(providerJob), page, pageSize, total });
@@ -46,6 +49,14 @@ function createProviderJobsRouter({ authenticate = auth, notify = sendBookingEma
   router.param("id", (_req, _res, next, value) => {
     if (!mongoose.isObjectIdOrHexString(value)) return next(new HttpError(404, "JOB_NOT_FOUND", "Job not found"));
     next();
+  });
+
+  router.patch("/:id/claim", async (req, res) => {
+    const booking = await lifecycle.claim({
+      bookingId: req.params.id, providerId: req.providerId, filter: await offerFilter(req.provider),
+    });
+    const emailStatus = await notify(booking, "sendBookingConfirmation");
+    res.json({ booking: providerJob(booking), emailStatus });
   });
 
   router.patch("/:id/accept", async (req, res) => {

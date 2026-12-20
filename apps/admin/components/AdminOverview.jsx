@@ -123,7 +123,7 @@ function OverviewData({ users, providers, bookings, payments }) {
                 <tr key={item.bookingNumber}>
                   <th scope="row">{item.service || 'Service'}<small>{item.bookingNumber}</small></th>
                   <td>{formatDate(item.slotDate, slotDate)}<small>{item.slotTime}</small></td>
-                  <td><Status labels={bookingStatuses} value={item.status} />{item.status === 'paid' && item.id && <AssignBooking booking={item} />}</td>
+                  <td><Status labels={bookingStatuses} value={item.status} />{['paid','assigned','on_the_way'].includes(item.status) && item.id && <AssignBooking booking={item} />}</td>
                 </tr>
               ))}</tbody>
             </table>

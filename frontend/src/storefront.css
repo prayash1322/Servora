@@ -169,3 +169,6 @@
   .service-listing-image img { transition: none; }
   .service-listing:hover img { transform: none; }
 }
+
+.pin-status { grid-column: 1 / -1; }
+.pin-status:empty { display: none; }

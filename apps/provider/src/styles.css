@@ -161,3 +161,7 @@ button.row-action { padding-inline: .5rem; white-space: nowrap; }
 .job-code-entry:has(.sv-field-error) .code-slots__row { outline:2px solid #b02643; border-radius:8px; }
 .sv-dash-topbar .theme-toggle { margin-left:auto; }
 
+
+.pin-options { display: grid; gap: .4rem; }
+.pin-options button { text-align: left; height: auto; white-space: normal; }
+.profile-summary .form { margin-top: 1rem; }

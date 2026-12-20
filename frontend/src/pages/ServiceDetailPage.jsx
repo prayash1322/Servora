@@ -3,7 +3,8 @@ import { PageTransitionShared } from '../../../packages/ui/PageTransition'
 import { VisitSkeleton } from '../components/StoreSkeletons.jsx'
 import { CartToggle } from '../components/Cart.jsx'
 import { ArrowLeft, ArrowRight, Check, Clock3, ShieldCheck } from 'lucide-react'
-import { Link, useParams } from 'react-router-dom'
+import { useCoverage } from '../hooks/useCoverage.js'
+import { Link, useParams, useOutletContext } from 'react-router-dom'
 import { useService } from '../hooks/useCatalog.js'
 import { formatPrice } from '../lib/storeFormat.js'
 import { serviceImage } from '../lib/serviceImages.js'
@@ -14,6 +15,8 @@ export default function ServiceDetailPage() {
   const { canBook } = useAccess()
   const { slug } = useParams()
   const { data: service, isPending, isError, refetch } = useService(slug)
+  const pin = useOutletContext()?.pinCode
+  const coverage = useCoverage(pin, service ? [service] : [])
   if (isPending) return <VisitSkeleton/>
   if (isError) return <main className="store-frame catalog-page"><CatalogError retry={refetch}/></main>
   if (!service) return <main className="store-frame catalog-page"><h1>Service unavailable</h1><Link className="store-text-link" to="/services">Browse services</Link></main>
@@ -51,6 +54,9 @@ export default function ServiceDetailPage() {
           <div><dt>Inspection</dt><dd>{formatPrice(service.inspectionFee)}</dd></div>
           <div className="store-summary-total"><dt>Estimated total</dt><dd>{formatPrice(service.basePrice + service.inspectionFee)}</dd></div>
         </dl>
+        <p className="booking-area" role="status">{coverage.message || 'Select your area to check availability.'}
+          {coverage.retry && <button className="store-text-link" onClick={() => coverage.retry()}>Retry</button>}
+        </p>
         {canBook && <Link to={`/book/${service.id}`} className="store-button">Choose a time <ArrowRight size={17} aria-hidden="true" /></Link>}
         <CartToggle service={service}/>
       </aside>

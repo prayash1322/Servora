@@ -6,6 +6,7 @@ import { useFormValidation } from '../../../packages/theme/useFormValidation'
 import { bookingLabels, formatSlot } from './ProviderDashboard'
 
 const actions = {
+  available: { key: 'claim', label: 'Accept job' },
   assigned: { key: 'accept', label: 'Accept job' },
   on_the_way: { key: 'start', label: 'Start job', codeLabel: 'Start code', prompt: 'Ask the customer for the start code in My bookings.' },
   in_progress: { key: 'request-completion', label: 'Mark work finished', prompt: 'This gives the customer a code to confirm the finished work.' },
@@ -69,6 +70,36 @@ export function ProviderJobs({ listJobs, changeJob, refreshVersion }) {
     return () => request.abort()
   }, [listJobs, page, view, revision, refreshVersion])
 
+  // Poll only while visible. Never interrupt code entry or an in-flight decision.
+  useEffect(() => {
+    if (view !== 'active' || pending || selection || reloading) return
+    let controller
+    async function sync() {
+      if (document.hidden || controller || activeRequest.current) return
+      controller = new AbortController()
+      try {
+        const data = await listJobs(view, page, controller.signal)
+        if (controller.signal.aborted || activeRequest.current) return
+        const last = Math.max(1, Math.ceil(data.total / data.pageSize))
+        if (page > last) { setPage(last); return }
+        const fresh = data.jobs.filter(job => ['assigned','available'].includes(job.status)
+          && !result?.jobs.some(old => old.id === job.id))
+        if (fresh.length) setNotice(fresh.length === 1 ? 'New booking: ' + fresh[0].service : fresh.length + ' new bookings')
+        setResult(data)
+        setClock(Date.now())
+      } catch (err) {
+        if (!controller.signal.aborted) setError(err.message)
+      } finally { controller = null }
+    }
+    const timer = window.setInterval(sync, 20000)
+    document.addEventListener('visibilitychange', sync)
+    return () => {
+      controller?.abort()
+      window.clearInterval(timer)
+      document.removeEventListener('visibilitychange', sync)
+    }
+  }, [view, page, pending, selection, reloading, listJobs, result])
+
   function navigate(nextView, nextPage) {
     setError('')
     setNotice('')
@@ -110,6 +141,7 @@ export function ProviderJobs({ listJobs, changeJob, refreshVersion }) {
       setRevision((value) => value + 1)
     } catch (error) {
       setError(error.message)
+      if (action === 'claim') setRevision(value => value + 1)
       codeField.current?.select()
     } finally {
       activeRequest.current = false
@@ -144,10 +176,10 @@ export function ProviderJobs({ listJobs, changeJob, refreshVersion }) {
           <tbody>{result.jobs.map((job) => {
             const action = active ? jobAction(job, clock) : undefined
             const selected = selection?.id === job.id && selection?.key === action?.key
-            const ActionIcon = action?.codeLabel ? KeyRound : action?.key === 'accept' ? Check : ArrowRight
+            const ActionIcon = action?.codeLabel ? KeyRound : ['accept','claim'].includes(action?.key) ? Check : ArrowRight
             return <Fragment key={job.id}>
               <tr data-selected={selected || undefined}>
-                <th scope="row">{job.service || 'Service'}<small>{job.bookingNumber}</small><small className="job-slot-compact">{formatSlot(job.slotDate)} · {job.slotTime}</small></th>
+                <th scope="row">{job.service || 'Service'}<small>{job.pinCode ? 'PIN ' + job.pinCode : job.bookingNumber}</small><small className="job-slot-compact">{formatSlot(job.slotDate)} · {job.slotTime}</small></th>
                 <td className="job-slot-column"><div className="job-slot"><CalendarDays size={16} aria-hidden="true" /><div>{formatSlot(job.slotDate)}<small>{job.slotTime}</small></div></div></td>
                 <td><span className="status" data-status={job.status}>{bookingLabels[job.status] || 'Unknown'}</span></td>
                 {active && <td className="job-next-column">

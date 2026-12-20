@@ -63,7 +63,7 @@ async function providerJobsFixture(override = (object, method, value) => { objec
   app.get("/api/me", (_req, res) => res.json({ user: { role: "provider" } }));
   app.get("/api/providers/me", (_req, res) => res.json({ provider, documents: [] }));
   app.use(errorHandler);
-  return { app, job, providerId: provider._id, messages, advanceTime: (ms) => { now += ms; } };
+  return { app, job, provider, other, providerId: provider._id, messages, advanceTime: (ms) => { now += ms; } };
 }
 
 if (require.main === module) {

@@ -13,7 +13,7 @@ A customer needs a tap repaired and a ceiling fan installed. They can choose the
 | Workspace | What you can do | Built with |
 | --- | --- | --- |
 | [Customer](frontend) | Search by service and area, compare prices, save an address, apply offers, book and rate a visit | React, Vite, TanStack Query |
-| [Provider](apps/provider) | Submit verification documents, set availability, accept assigned jobs and confirm progress | React, Vite |
+| [Provider](apps/provider) | Submit verification documents, set availability, claim matching paid jobs and confirm progress | React, Vite |
 | [Super admin](apps/admin) | Review private documents, approve providers, change prices and availability, manage offers and assign paid bookings | Next.js, React |
 | [API](backend) | Validate access, calculate prices, reconcile payments and enforce booking transitions | Express, MongoDB, Mongoose |
 
@@ -102,10 +102,10 @@ If the storefront opens without data, check [API health](http://localhost:3000/a
 Use separate browser profiles for the customer and provider so their Clerk sessions stay independent.
 
 1. **Provider** · Create a profile, select a trade and service area, then upload sample documents.
-2. **Admin** · Review the documents, approve the provider and confirm the service is available.
+2. **Admin** · Review the documents and approve the provider. The provider must then turn on availability and have a trade matching the active service category.
 3. **Customer** · Book a matching service and complete Razorpay test checkout.
-4. **Admin** · Assign the paid booking to the available provider. The customer receives a confirmation email.
-5. **Provider** · Accept the job. At arrival, enter the start code shown in the customer's **My bookings** page.
+4. **Provider** · Watch the dashboard for a paid request in the matching PIN. The visible active list polls every 20 seconds. Admins can still assign jobs manually or reassign before work starts.
+5. **Provider** · Accept the job once. This triggers a customer confirmation email. At arrival, enter the start code shown in the customer's **My bookings** page.
 6. **Customer** · Once the provider requests completion, inspect the work. Share the fresh completion code shown in **My bookings** and sent by email.
 7. **Provider** · Enter the completion code. Confirm the job moves to history and the customer can rate the visit.
 
@@ -129,3 +129,7 @@ Keep the repository root available to every build so each workspace can import s
 Set production HTTPS origins before starting the API. Follow the [deployment checklist](docs/deployment-readiness.md) for the three web apps, Clerk redirects and webhook configuration.
 
 [Product requirements](docs/PRD.md) · [Design](docs/DESIGN.md) · [UI performance and test results](docs/ui-verification.md)
+
+## Project walkthrough
+
+[Engineering decisions and test evidence](docs/engineering-case-study.md) · [Two-minute demo script](docs/demo-script.md)

@@ -1,5 +1,7 @@
 function matches(document, filter) {
   return Object.entries(filter).every(([key, value]) => {
+    if (key === "$or") return value.some(branch => matches(document, branch));
+    if (key.includes(".")) return matches({ field: key.split(".").reduce((row, part) => row?.[part], document) }, { field: value });
     if (value?.$gt) return document[key] > value.$gt;
     if (value?.$lte) return document[key] <= value.$lte;
     if (value?.$in) return value.$in.includes(document[key]);
@@ -21,7 +23,8 @@ function bookingStore(bookings) {
       if (!booking) return null;
       Object.assign(booking, update.$set);
       for (const key of Object.keys(update.$unset ?? {})) delete booking[key];
-      if (update.$push?.statusHistory) (booking.statusHistory ??= []).push(update.$push.statusHistory);
+      const history = update.$push?.statusHistory;
+      if (history) (booking.statusHistory ??= []).push(...(history.$each || [history]));
       return booking;
     },
     find(filter) {

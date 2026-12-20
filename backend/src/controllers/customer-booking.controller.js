@@ -21,6 +21,7 @@ const schema = z.object({
   slotTime: z.string().trim().min(3).max(60),
 });
 
+const { availableCategories } = require("../services/job-offers");
 const { prepareCart } = require("../services/cart.service");
 const Offer = require("../models/Offer");
 const { active, discount } = require("../services/offer.service");
@@ -74,6 +75,10 @@ async function createBooking(req, res) {
   const services = await Service.find({ isActive: true, $or: [{ id: { $in: ids } },
     { _id: { $in: ids.filter(id => mongoose.isObjectIdOrHexString(id)) } }] }).lean();
   const lines = prepareCart(items, services, address);
+  const coverage = await availableCategories(address.pinCode);
+  if (services.some(service => !coverage.includes(service.categorySlug))) {
+    throw new HttpError(409, "SERVICE_UNAVAILABLE", "A provider is no longer available for this PIN. Review your address or services.");
+  }
   const { coupon } = parsed.data;
   const savings = coupon ? discount(lines, items, await Offer.findOne({ ...active(), code: coupon, customers: { $ne: userId } }).lean()) : 0;
   const checkoutId = new mongoose.Types.ObjectId();

@@ -7,6 +7,7 @@ const router = express.Router();
 router.use(auth, requireRole("provider"));
 router.post("/profile", controller.profile);
 router.post("/kyc", upload.single("document"), controller.uploadKyc);
+router.patch("/service-areas", controller.serviceAreas);
 router.patch("/availability", controller.availability);
 router.get("/me", controller.me);
 module.exports = router;

@@ -16,7 +16,7 @@ router.get("/", requireAdminSession, async (_req, res) => {
     Provider.countDocuments(pending),
     Provider.find(pending).select("tradeCategory createdAt").sort({ createdAt: 1, _id: 1 }).limit(5).lean(),
     Booking.countDocuments(awaitingAssignment),
-    Booking.find().select("bookingNumber serviceSnapshot.title slotDate slotTime status createdAt")
+    Booking.find().select("bookingNumber serviceSnapshot.title slotDate slotTime status createdAt providerId")
       .sort({ createdAt: -1, _id: -1 }).limit(8).lean(),
     Payment.countDocuments({ status: "created" }),
     Payment.find().select("bookingId amount status updatedAt").sort({ updatedAt: -1, _id: -1 }).limit(8)
@@ -55,8 +55,8 @@ router.get("/", requireAdminSession, async (_req, res) => {
       total: bookingCounts.reduce((total, row) => total + row.count, 0),
       completedCount: bookingCounts.find((row) => row._id === "completed")?.count ?? 0,
       daily: dailyTotals(week, bookingDays),
-      recent: bookings.map(({ _id, bookingNumber, serviceSnapshot, slotDate, slotTime, status, createdAt }) => ({
-        id: _id, bookingNumber, service: serviceSnapshot?.title ?? null, slotDate, slotTime, status, createdAt,
+      recent: bookings.map(({ _id, bookingNumber, serviceSnapshot, providerId, slotDate, slotTime, status, createdAt }) => ({
+        id: _id, bookingNumber, providerId, service: serviceSnapshot?.title ?? null, slotDate, slotTime, status, createdAt,
       })),
     },
     payments: {

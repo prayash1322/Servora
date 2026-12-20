@@ -13,6 +13,9 @@ async function read(path, params = {}, signal) {
 }
 
 export const catalogApi = {
+  availability(pinCode, signal) {
+    return read('/locations/availability', { pinCode }, signal)
+  },
   async searchLocations(q, signal) {
     const data = await read('/locations/search', { q }, signal)
     if (!Array.isArray(data?.locations)) throw new Error('Area search unavailable')

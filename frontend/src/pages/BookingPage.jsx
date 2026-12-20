@@ -11,6 +11,8 @@ import Choice from '../components/Select.jsx'
 import { ArrowLeft, ArrowRight, CalendarDays, CircleCheck, MapPin } from 'lucide-react'
 import { Link, useLocation, useOutletContext, useParams } from 'react-router-dom'
 import { useFormValidation } from '../../../packages/theme/useFormValidation'
+import { catalogApi } from '../api/catalogApi.js'
+import { useCoverage } from '../hooks/useCoverage.js'
 import { addressError, cityError, pinError, normalizeAddress } from '../../../packages/validation/address.mjs'
 import { useService } from '../hooks/useCatalog.js'
 import { formatPrice } from '../lib/storeFormat.js'
@@ -64,6 +66,14 @@ function BookingForm({ previousAddress, addressUnavailable }) {
   const [times, setTimes] = useState({})
   const [shared, setShared] = useState(false)
   const items = serviceId ? (service ? [service] : []) : cart.items
+  const [pinCode, setPinCode] = useState(area?.pinCode || previousAddress?.pinCode || '')
+  const coverage = useCoverage(pinCode, items)
+  const suggestions = useQuery({
+    queryKey: ['service-locations', pinCode],
+    queryFn: ({ signal }) => catalogApi.searchLocations(pinCode, signal),
+    enabled: /^[1-9]\d{2,4}$/.test(pinCode),
+    retry: false,
+  })
   const appointments = items.map((item,i)=>{
     const options = dates.flatMap(day=>availableSlots(day).map(([start])=>({day,start})))
     return times[shared ? 0 : i] ?? options[shared ? 0 : i % options.length] ?? {}
@@ -89,7 +99,7 @@ function BookingForm({ previousAddress, addressUnavailable }) {
       setScheduleError('This time has passed. Choose another appointment.')
       return
     }
-    if (!validation.validate(event.currentTarget)) return
+    if (!validation.validate(event.currentTarget) || !coverage.available) return
     const fields = new FormData(event.currentTarget)
     const address = { label: 'Service address', line1: normalizeAddress(fields.get('line1')), city: normalizeAddress(fields.get('city')), pinCode: fields.get('pinCode').trim() }
     const visits = items.map((item,i)=>({serviceId:item.id, expectedBasePrice:item.basePrice,
@@ -136,7 +146,7 @@ function BookingForm({ previousAddress, addressUnavailable }) {
         {scheduleError && <p className="sv-field-error" role="alert">{scheduleError}</p>}
         <div className="booking-fieldset booking-address">
           <label htmlFor="booking-address">Service address</label>
-          {area && <p className="booking-area" id="booking-area">{area.area}, {area.city} {area.pinCode}</p>}
+          {area && area.pinCode === pinCode && <p className="booking-area" id="booking-area">{area.area}, {area.city} {area.pinCode}</p>}
           {previousAddress && <p className="booking-area">From your last booking. Edit below if needed.</p>}
           {addressUnavailable && <p className="booking-area" role="status">Couldn’t load your saved address. Enter it below.</p>}
           <textarea id="booking-address" name="line1" required maxLength={300} autoComplete="street-address" defaultValue={previousAddress?.line1 || ''}
@@ -147,9 +157,14 @@ function BookingForm({ previousAddress, addressUnavailable }) {
               <input key={area?.city} id="booking-city" name="city" autoComplete="address-level2" defaultValue={area?.city || previousAddress?.city || ''} maxLength={80} required {...validation.field('city')} />
               {validation.error('city')}</div>
             <div><label htmlFor="booking-pin">PIN code</label>
-              <input key={area?.pinCode} id="booking-pin" name="pinCode" inputMode="numeric" autoComplete="postal-code" defaultValue={area?.pinCode || previousAddress?.pinCode || ''}
+              <input key={area?.pinCode} id="booking-pin" name="pinCode" inputMode="numeric" autoComplete="postal-code" value={pinCode} list="pin-suggestions" onChange={event => setPinCode(event.target.value)}
                 pattern="[0-9]{6}" maxLength={6} required {...validation.field('pinCode')} />
+              <datalist id="pin-suggestions">{suggestions.data?.map(place =>
+                <option key={place.area + place.pinCode} value={place.pinCode}>{place.area}</option>)}</datalist>
               {validation.error('pinCode')}</div>
+            <div className="booking-area pin-status" role="status">{coverage.message}
+              {coverage.retry && <button type="button" className="store-text-link" onClick={() => coverage.retry()}>Retry</button>}
+            </div>
           </div>
         </div>
       </section>
@@ -161,7 +176,7 @@ function BookingForm({ previousAddress, addressUnavailable }) {
           <div className="store-summary-total"><dt>Total</dt><dd>{formatPrice(total)}</dd></div>
         </dl>
         <p className="checkout-note">Includes {formatPrice(items.reduce((sum,s)=>sum+s.inspectionFee,0))} in inspection fees</p>
-        <button type="submit" className="store-button">Review booking <ArrowRight size={17} aria-hidden="true" /></button>
+        <button type="submit" disabled={Boolean(coverage.message) && !coverage.available} className="store-button">Review booking <ArrowRight size={17} aria-hidden="true" /></button>
       </aside>
     </form>
     {review && <section className="store-detail-layout checkout-review" aria-labelledby="booking-review-title">

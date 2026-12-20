@@ -2,7 +2,7 @@ import { DashboardChart } from '../../../packages/theme/DashboardChart'
 
 const shortDate = new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short', timeZone: 'Asia/Kolkata' })
 export const bookingLabels = {
-  assigned: 'Assigned', on_the_way: 'On the way', in_progress: 'In progress', awaiting_completion_otp: 'Awaiting completion code',
+  available: 'New request', assigned: 'Assigned', on_the_way: 'On the way', in_progress: 'In progress', awaiting_completion_otp: 'Awaiting completion code',
   quote_pending: 'Quote pending', completed: 'Completed', cancelled: 'Cancelled',
 }
 

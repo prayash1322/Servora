@@ -68,7 +68,7 @@ test("admin overview requires a session and returns bounded, private operational
     pending, { createdAt: 1, _id: 1 }, 5, "tradeCategory createdAt");
   mockRows(t, Booking, [{ bookingNumber: "SV-0123", serviceSnapshot: { title: "Fan installation" },
     slotDate: "2026-12-12", slotTime: "10:00", status: "paid", startOtpHash: "private", createdAt: at }],
-    undefined, { createdAt: -1, _id: -1 }, 8, "bookingNumber serviceSnapshot.title slotDate slotTime status createdAt");
+    undefined, { createdAt: -1, _id: -1 }, 8, "bookingNumber serviceSnapshot.title slotDate slotTime status createdAt providerId");
   mockRows(t, Payment, [{ _id: "payment-1", bookingId: null, amount: 349, status: "failed", updatedAt: at, signature: "private" }],
     undefined, { updatedAt: -1, _id: -1 }, 8, "bookingId amount status updatedAt");
 

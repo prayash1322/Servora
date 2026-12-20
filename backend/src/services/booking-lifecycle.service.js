@@ -31,10 +31,11 @@ function createBookingLifecycle({ bookingModel, providerModel, now = () => new D
     return { stage, code: deriveCode(booking._id, stage, nonce), expiresAt };
   }
 
-  function transition(where, status, actorId, at, { set, unset } = {}) {
+  function transition(where, status, actorId, at, { set, unset, assign = false } = {}) {
+    const event = { status, actorId, at };
     return bookingModel.findOneAndUpdate(where, {
       $set: { ...set, status },
-      $push: { statusHistory: { status, actorId, at } },
+      $push: { statusHistory: assign ? { $each: [{ ...event, status: "assigned" }, event] } : event },
       ...(unset ? { $unset: { ...unset, ...(status === "completed" ? { slotKey: 1 } : {}) } } : {}),
     }, { returnDocument: "after", runValidators: true });
   }
@@ -72,9 +73,12 @@ function createBookingLifecycle({ bookingModel, providerModel, now = () => new D
   }
 
   return {
-    async assign({ bookingId, providerId, actorId }) {
+    async assign({ bookingId, providerId, actorId, previousProviderId }) {
       const booking = await bookingModel.findById(bookingId);
-      if (!booking || booking.paymentStatus !== "paid" || booking.status !== "paid") {
+      const reassign = Boolean(previousProviderId);
+      const expected = reassign ? ["assigned", "on_the_way"] : ["paid"];
+      if (!booking || booking.paymentStatus !== "paid" || !expected.includes(booking.status)
+        || (reassign && (String(booking.providerId) !== previousProviderId || previousProviderId === providerId))) {
         throw new HttpError(409, "BOOKING_NOT_ASSIGNABLE", "Booking must be paid before assignment");
       }
       const provider = await providerModel.findById(providerId);
@@ -88,7 +92,7 @@ function createBookingLifecycle({ bookingModel, providerModel, now = () => new D
       const at = now();
       const startOtpNonce = crypto.randomBytes(16).toString("hex");
       deriveCode(booking._id, "start", startOtpNonce);
-      const updated = await transition({ _id: bookingId, status: "paid", paymentStatus: "paid", providerId: null },
+      const updated = await transition({ _id: bookingId, status: booking.status, paymentStatus: "paid", providerId: previousProviderId || null },
         "assigned", actorId, at, {
           set: {
             providerId: provider._id,
@@ -99,6 +103,23 @@ function createBookingLifecycle({ bookingModel, providerModel, now = () => new D
         });
       if (!updated) throw new HttpError(409, "BOOKING_NOT_ASSIGNABLE", "Booking is no longer available for assignment");
       return updated;
+    },
+
+    async claim({ bookingId, providerId, filter }) {
+      const unavailable = new HttpError(409, "JOB_UNAVAILABLE", "This job is no longer available.");
+      if (!filter) throw unavailable;
+      const at = now();
+      const slot = await bookingModel.findOne({ ...filter, _id: bookingId }).select("slotDate").lean();
+      if (!slot) throw unavailable;
+      const startOtpNonce = crypto.randomBytes(16).toString("hex");
+      deriveCode(bookingId, "start", startOtpNonce);
+      const booking = await transition({ ...filter, _id: bookingId, slotDate: slot.slotDate },
+        "on_the_way", String(providerId), at, {
+          assign: true,
+          set: { providerId, startOtpNonce, startOtpExpiresAt: startDeadline(slot.slotDate, at, otpTtlMs) },
+        });
+      if (!booking) throw unavailable;
+      return booking;
     },
 
     async accept({ bookingId, providerId }) {
