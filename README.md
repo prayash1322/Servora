@@ -133,7 +133,3 @@ Keep the repository root available to every build so each workspace can import s
 Set production HTTPS origins before starting the API. Follow the [deployment checklist](docs/deployment-readiness.md) for the three web apps, Clerk redirects and webhook configuration.
 
 [Product requirements](docs/PRD.md) · [Design](docs/DESIGN.md) · [UI performance and test results](docs/ui-verification.md)
-
-## Project walkthrough
-
-[Engineering decisions and test evidence](docs/engineering-case-study.md) · [Two-minute demo script](docs/demo-script.md)
