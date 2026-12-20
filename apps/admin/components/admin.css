@@ -97,20 +97,16 @@
 .ops-button:disabled { opacity: .65; cursor: default; }
 .ops-refresh { min-height: 2.75rem; width: 2.75rem; padding: 0; }
 .ops-primary { background: var(--accent); border-color: var(--accent); color: var(--sv-snow); }
-.ops-animated-button .flip-char { transform-origin: center; }
-@media (prefers-reduced-motion: no-preference) and (hover: hover) {
-  .ops-animated-button:is(:hover, :focus-visible):not(:disabled) .flip-char {
-    animation: ops-button-flip-fade var(--flip-duration) cubic-bezier(.2, .65, .3, 1) var(--flip-delay) both;
+.ops-action { cursor:pointer; white-space:nowrap; }
+.ops-action:disabled { cursor:default; }
+@media (prefers-reduced-motion:no-preference) {
+  .ops-action { transition:background-color 140ms ease, border-color 140ms ease, color 140ms ease; }
+}
+@media (hover:hover) {
+  .ops-shell .ops-action.ops-button:not(.ops-primary):enabled:hover {
+    background:var(--dash-tint); color:var(--dash-accent); border-color:var(--dash-accent);
   }
-}
-@keyframes ops-button-flip-fade {
-  0%, 100% { transform: rotateX(0deg); opacity: 1; }
-  45% { transform: rotateX(-85deg); opacity: .12; }
-  46% { transform: rotateX(85deg); opacity: .12; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .ops-animated-button, .ops-animated-button * { transition: none !important; }
-  .ops-animated-button:hover, .ops-animated-button:active { transform: none; }
+  .ops-shell .ops-action.ops-primary:enabled:hover { background:#203b7a; color:white; border-color:#486bc0; }
 }
 .ops-error, .ops-notice { padding: .7rem .9rem; border-radius: 7px; font-size: .875rem; }
 .ops-error { background: var(--sv-coffee-tint); color: var(--sv-coffee); }
