@@ -8,7 +8,7 @@ const normalize = value => String(value || "").toLowerCase().replace(/[^a-z0-9]/
 const trades = new Map([
   ["electrician", "electrical"], ["electician", "electrical"],
   ["plumber", "plumbing"], ["actechnician", "accooling"],
-  ["acrepair", "accooling"], ["computertechnician", "computerrepair"],
+  ["acrepair", "accooling"], ["acrepairspecialist", "accooling"], ["computertechnician", "computerrepair"],
 ]);
 
 function matchesTrade(category, value) {
@@ -17,10 +17,16 @@ function matchesTrade(category, value) {
     .some(key => key === trade || key === trades.get(trade));
 }
 
+// Use exact category names or known aliases from the reviewed profile.
+function matchesProvider(category, provider) {
+  return matchesTrade(category, provider.tradeCategory)
+    || provider.skills?.some(skill => matchesTrade(category, skill));
+}
+
 async function availableCategories(pinCode) {
   const providers = await Provider.find({
     servicePinCodes: pinCode, verificationStatus: "approved", isVerified: true, isAvailable: true,
-  }).select("userId tradeCategory").lean();
+  }).select("userId tradeCategory skills").lean();
   if (!providers.length) return [];
   const users = await User.distinct("_id", {
     _id: { $in: providers.map(p => p.userId) }, status: "active", role: "provider",
@@ -28,17 +34,15 @@ async function availableCategories(pinCode) {
   const active = new Set(users.map(String));
   const eligible = providers.filter(p => active.has(String(p.userId)));
   const categories = await Category.find({ isActive: true }).select("name slug").lean();
-  return categories.filter(c => eligible.some(p => matchesTrade(c, p.tradeCategory))).map(c => c.slug);
+  return categories.filter(c => eligible.some(p => matchesProvider(c, p))).map(c => c.slug);
 }
 
 // Generate the same eligibility filter for discovery and the atomic claim.
 async function offerFilter(provider, now = new Date()) {
   if (!provider.isAvailable || !provider.isVerified || provider.verificationStatus !== "approved"
     || !provider.servicePinCodes?.length) return null;
-  const trade = normalize(provider.tradeCategory);
-  if (!trade) return null;
   const categories = await Category.find({ isActive: true }).select("name slug").lean();
-  const matches = categories.filter(c => matchesTrade(c, trade));
+  const matches = categories.filter(c => matchesProvider(c, provider));
   if (!matches.length) return null;
   const ids = await Service.distinct("_id", { categorySlug: { $in: matches.map(c => c.slug) } });
   if (!ids.length) return null;

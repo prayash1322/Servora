@@ -1,4 +1,4 @@
-import { lazy, Suspense, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { X } from 'lucide-react'
 import { AccessSkeleton } from '../../../packages/ui/Skeletons.jsx'
 import logo from '../assets/servora-wordmark-224.webp?no-inline'
@@ -6,7 +6,14 @@ const AccountSteps = lazy(() => import('./AccountSteps.jsx'))
 
 export default function Account({label='Sign in', className='account-button', register=false}) {
   const dialog = useRef(null)
-  const [opened,setOpened] = useState(false)
+  const [opened,setOpened] = useState(() => register && new URLSearchParams(location.search).get('register') === '1')
+  useEffect(() => {
+    const url = new URL(location.href)
+    if (!register || url.searchParams.get('register') !== '1') return
+    url.searchParams.delete('register')
+    history.replaceState(history.state, '', url)
+    dialog.current.showModal()
+  }, [register])
   return <>
     <button className={className} type="button" onClick={()=>{
       setOpened(true)

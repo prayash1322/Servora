@@ -110,3 +110,46 @@ test("job feed hides addresses and only the successful claim sends a confirmatio
   assert.deepEqual(job.statusHistory.map(event => event.status), ["assigned", "on_the_way"]);
   assert.deepEqual(messages, [{ userId: job.userId, method: "sendBookingConfirmation" }]);
 });
+
+test("an approved AC skill enables checkout and matching without opening unrelated trades", async t => {
+  const { createBooking } = require("../src/controllers/customer-booking.controller");
+  const Booking = require("../src/models/Booking");
+  const mongoose = require("mongoose");
+  const worker = { ...provider, userId: "worker", tradeCategory: "Electician",
+    skills: ["Ac repair specialist"], servicePinCodes: ["395005", "395006", "395009"] };
+  const ac = { id: "split-ac", _id: new mongoose.Types.ObjectId(), title: "Split AC service",
+    categorySlug: "ac-cooling", isActive: true, basePrice: 599, inspectionFee: 99 };
+  t.mock.method(Category, "find", () => query([
+    { name: "AC & cooling", slug: "ac-cooling" },
+    { name: "Electrical", slug: "electrical" },
+    { name: "Plumbing", slug: "plumbing" },
+  ]));
+  t.mock.method(Provider, "find", ({ servicePinCodes }) => ({
+    select(fields) {
+      assert.ok(fields.split(" ").includes("skills"));
+      return { lean: async () => worker.servicePinCodes.includes(servicePinCodes) ? [worker] : [] };
+    },
+  }));
+  t.mock.method(User, "distinct", async () => ["worker"]);
+  t.mock.method(Service, "distinct", async (_, filter) => {
+    assert.deepEqual(filter.categorySlug.$in, ["ac-cooling", "electrical"]);
+    return [ac._id];
+  });
+  t.mock.method(Service, "find", () => ({ lean: async () => [ac] }));
+  t.mock.method(Booking, "updateMany", async () => {});
+  t.mock.method(Booking, "findOne", () => ({ lean: async () => null }));
+  t.mock.method(Booking, "exists", () => ({ session: async () => false }));
+  t.mock.method(mongoose.connection, "transaction", run => run({}));
+  const insert = t.mock.method(Booking, "insertMany", async rows => rows);
+  const book = pinCode => createBooking({ user: { _id: "customer" }, body: {
+    serviceId: ac.id, slotDate: "2099-01-01", slotTime: "12:00 pm to 1:00 pm",
+    address: { label: "Home", line1: "12 Green Park Road", city: "Surat", pinCode },
+  } }, { status(code) { assert.equal(code, 201); return this; }, json(data) { return data; } });
+  const filter = await offerFilter(worker, now());
+  assert.deepEqual(filter.serviceId.$in, [ac._id]);
+  for (const pin of worker.servicePinCodes) await book(pin);
+  await assert.rejects(book("395007"), { code: "SERVICE_UNAVAILABLE" });
+  worker.skills = ["AC accessories sales"];
+  await assert.rejects(book("395009"), { code: "SERVICE_UNAVAILABLE" });
+  assert.equal(insert.mock.callCount(), 3);
+});

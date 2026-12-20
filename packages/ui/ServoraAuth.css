@@ -102,3 +102,10 @@
   .sv-auth .sa-form .sa-alt {padding-block:6px}
 }
 .sa-form .sa-check:focus-visible {outline:2px solid var(--sa-blue);outline-offset:3px} .sa-form .sa-terms .sa-check[aria-invalid=true] {border-color:#de4756} .sa-form .sa-terms {padding-inline:2px} .sv-auth .stepper:has(.sa-form) .stepper__body {margin-top:0}
+
+.sa-callback { display:grid; place-items:center; min-height:100dvh; padding:20px; }
+.sa-existing { display:grid; gap:16px; overflow-wrap:anywhere; }
+.sa-callback .sa-existing { max-width:410px; padding:28px; border-radius:18px; background:var(--sa-bg); }
+.sa-existing h2, .sa-existing p { margin:0; }
+.sa-existing p { color:var(--sa-muted); line-height:1.5; }
+.sa-existing button { justify-self:center; }

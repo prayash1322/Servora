@@ -6,6 +6,10 @@ Book home services in Surat, pay for several appointments together, and confirm 
 
 > **Portfolio demo** · Checkout uses Razorpay test mode. Use fictional customer details and sample verification documents.
 
+## Project walkthrough video
+
+[Watch the Servora walkthrough on Google Drive](https://drive.google.com/file/d/1dSTX80_fN--YGIeDlhrT9eo6LoWMz0ZE/view?usp=sharing)
+
 ## One checkout, separate appointments
 
 A customer needs a tap repaired and a ceiling fan installed. They can choose the same time for both services or schedule each separately. They pay once. Each job then has its own provider assignment, start code and completion confirmation.

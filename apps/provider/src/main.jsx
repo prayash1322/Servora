@@ -1,8 +1,9 @@
+import AuthCallback from '../../../packages/ui/AuthCallback.jsx'
 import { AccessSkeleton } from '../../../packages/ui/Skeletons.jsx'
 import ThemeButton from '../../../packages/ui/ThemeButton.jsx'
 import { lazy, startTransition, Suspense, useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
-import { ClerkProvider, useAuth, AuthenticateWithRedirectCallback } from '@clerk/react'
+import { ClerkProvider, useAuth } from '@clerk/react'
 import AccountMenu from '../../../packages/ui/AccountMenu.jsx'
 import { ClipboardCheck, LayoutDashboard, Wrench } from 'lucide-react'
 import wordmark from '../../admin/public/servora-wordmark.webp'
@@ -107,5 +108,5 @@ function Portal() {
 }
 
 createRoot(document.getElementById('root')).render(publishableKey
-  ? <ClerkProvider publishableKey={publishableKey} appearance={{ variables: { colorDanger: '#aa2436' } }}>{location.pathname === '/sso-callback' ? <AuthenticateWithRedirectCallback transferable={sessionStorage.getItem('servora-auth-intent') === 'signup'}/> : <Portal />}</ClerkProvider>
+  ? <ClerkProvider publishableKey={publishableKey} appearance={{ variables: { colorDanger: '#aa2436' } }}>{location.pathname === '/sso-callback' ? <AuthCallback/> : <Portal />}</ClerkProvider>
   : <main className="workspace"><section className="panel access"><h1>Provider sign-in</h1><p role="alert">Clerk sign-in is unavailable.</p></section></main>)

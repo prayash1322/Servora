@@ -50,6 +50,9 @@ export default function ServoraAuth({ register = false, destination, terms = '/t
     try { await action() }
     catch (e) {
       const issue = e.errors?.[0]
+      if ((signup || page === 'verify') && ['form_identifier_exists', 'external_account_exists'].includes(issue?.code)) {
+        return go('existing')
+      }
       const field = {identifier:'email',email_address:'email',password:'password',code:'code',first_name:'firstName',last_name:'lastName'}[issue?.meta?.paramName]
       fail(issue?.longMessage || issue?.message || 'Could not connect. Please try again.', field || (verification ? 'code' : undefined))
     } finally { setBusy(false) }
@@ -129,6 +132,12 @@ export default function ServoraAuth({ register = false, destination, terms = '/t
       {name==='password' && <button type="button" className="sa-eye" aria-label={show?'Hide password':'Show password'} onClick={()=>setShow(!show)}>{show?<EyeOff size={17}/>:<Eye size={17}/>}</button>}
     </div>
   }
+  if (page === 'existing') return <div className="sa-form sa-existing">
+    <h2>You already have an account</h2>
+    <p>Sign in with {email.trim()} or use another email to create an account.</p>
+    <button type="button" className="sa-submit" onClick={() => go('login')}>Sign in</button>
+    <button type="button" className="sa-link" onClick={() => { setEmail(''); go('signup') }}>Use another email</button>
+  </div>
   return <form className="sa-form" ref={form} noValidate onSubmit={submit} onInput={()=>setError({})}>
     {(!login && !signup || onBack) && <button type="button" className="sa-link sa-back" disabled={busy}
       onClick={()=>login || signup ? onBack() : go(page==='verify'?'signup':'login')}><ArrowLeft size={15}/>{login || signup?'Account type':'Back'}</button>}
