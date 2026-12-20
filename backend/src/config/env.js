@@ -10,7 +10,7 @@ const originsSchema = originList.prefault("http://localhost:5173");
 const schema = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
   PORT: z.coerce.number().int().positive().default(5000),
-  MONGO_URI: z.string().regex(/^mongodb(?:\+srv)?:\/\/\S+$/).default("mongodb://127.0.0.1:27017/servora"),
+  MONGO_URI: z.string().regex(/^mongodb(?:\+srv)?:\/\/\S+$/),
   SUPER_ADMIN_EMAIL: z.string().email(),
   SUPER_ADMIN_PASSWORD_HASH: z.string().min(20),
   SUPER_ADMIN_TOTP_SECRET: z.string().min(16),

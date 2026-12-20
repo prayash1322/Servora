@@ -29,6 +29,7 @@ function mockRows(t, model, rows, filter, sort, limit, fields) {
 }
 
 test("admin overview requires a session and returns bounded, private operational summaries", async (t) => {
+  process.env.MONGO_URI = "mongodb://db.invalid/servora";
   process.env.SUPER_ADMIN_EMAIL = "admin@servora.test";
   process.env.SUPER_ADMIN_PASSWORD_HASH = "unused-password-hash-in-this-test";
   process.env.SUPER_ADMIN_TOTP_SECRET = "unused-totp-secret-in-this-test";

@@ -11,7 +11,7 @@ test("production requires a dedicated booking code secret", () => {
   assert.doesNotThrow(() => loadEnv({ ...production, BOOKING_OTP_SECRET: "b".repeat(64) }));
 });
 
-const valid = { SUPER_ADMIN_EMAIL: "admin@servora.test", SUPER_ADMIN_PASSWORD_HASH: "$2b$10$1234567890123456789012", SUPER_ADMIN_TOTP_SECRET: "JBSWY3DPEHPK3PXP" };
+const valid = { MONGO_URI: "mongodb+srv://cluster.example.invalid/servora", SUPER_ADMIN_EMAIL: "admin@servora.test", SUPER_ADMIN_PASSWORD_HASH: "$2b$10$1234567890123456789012", SUPER_ADMIN_TOTP_SECRET: "JBSWY3DPEHPK3PXP" };
 
 test("environment configuration validates required admin credentials", () => {
   const env = loadEnv(valid);
@@ -32,4 +32,12 @@ test("production normalizes origin slashes and identifies the invalid variable",
         error => error.issues.some(issue => issue.path[0] === key));
     }
   }
+});
+
+test("MongoDB requires an explicit URI", () => {
+  for (const MONGO_URI of [undefined, "", "https://example.invalid"]) {
+    assert.throws(() => loadEnv({ ...valid, MONGO_URI }),
+      error => error.code === "INVALID_ENV" && error.issues.some(issue => issue.path[0] === "MONGO_URI"));
+  }
+  assert.equal(loadEnv(valid).MONGO_URI, valid.MONGO_URI);
 });

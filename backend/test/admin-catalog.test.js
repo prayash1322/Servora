@@ -9,6 +9,7 @@ const { hashToken } = require("../src/services/admin-auth.service");
 
 test("admin can publish, pause and restore a service without losing its row", async t => {
   Object.assign(process.env, {
+    MONGO_URI: "mongodb://db.invalid/servora",
     SUPER_ADMIN_EMAIL: "admin@servora.test",
     SUPER_ADMIN_PASSWORD_HASH: "unused-password-hash-in-this-test",
     SUPER_ADMIN_TOTP_SECRET: "unused-totp-secret-in-this-test",

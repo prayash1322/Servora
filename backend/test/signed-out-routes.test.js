@@ -5,6 +5,7 @@ const { once } = require("node:events");
 test("signed-out requests cannot reach protected operations", async t => {
   Object.assign(process.env, {
     NODE_ENV: "test",
+    MONGO_URI: "mongodb://db.invalid/servora",
     SUPER_ADMIN_EMAIL: "admin@servora.test",
     SUPER_ADMIN_PASSWORD_HASH: "unused-password-hash-in-this-test",
     SUPER_ADMIN_TOTP_SECRET: "unused-totp-secret-in-this-test",
