@@ -28,6 +28,12 @@ app.disable("x-powered-by");
 const security = createSecurityMiddleware();
 app.use(security.headers);
 app.use(cors({ origin: originsSchema.parse(process.env.CLIENT_ORIGIN) }));
+// Render probes must stay reachable even when the shared API quota is exhausted.
+app.get("/api/health", (_req, res) => res.set("Cache-Control", "no-store").json({ status: "ok" }));
+app.get("/api/ready", (_req, res) => {
+  const ready = mongoose.connection.readyState === 1;
+  res.set("Cache-Control", "no-store").status(ready ? 200 : 503).json({ status: ready ? "ready" : "unavailable" });
+});
 app.use(security.limiter);
 app.post("/api/payments/webhook", express.raw({ type: "application/json", limit: "1mb" }), paymentController.webhook);
 app.use(express.json({ limit: "100kb" }));
@@ -36,11 +42,6 @@ app.use(cookieParser());
 app.use(["/api/admin", "/api/me", "/api/providers", "/api/provider", "/api/bookings", "/api/payments", "/api/quotes"], (_req, res, next) => {
   res.set("Cache-Control", "private, no-store");
   next();
-});
-app.get("/api/health", (_req, res) => res.json({ status: "ok" }));
-app.get("/api/ready", (_req, res) => {
-  const ready = mongoose.connection.readyState === 1;
-  res.set("Cache-Control", "no-store").status(ready ? 200 : 503).json({ status: ready ? "ready" : "unavailable" });
 });
 app.use("/api", catalogRoutes);
 app.use("/api", require("./routes/offers"));

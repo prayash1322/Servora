@@ -15,6 +15,15 @@ test("signed-out requests cannot reach protected operations", async t => {
   const server = app.listen(0, "127.0.0.1");
   t.after(() => server.close());
   await once(server, "listening");
+  await t.test("platform probes do not consume the API quota", async () => {
+    const base = `http://127.0.0.1:${server.address().port}/api`;
+    for (const [path, status] of [["health", 200], ["ready", 503], ["me", 401]]) {
+      const response = await fetch(`${base}/${path}`);
+      assert.equal(response.status, status, path);
+      assert.equal(response.headers.has("ratelimit"), path === "me", path);
+      await response.text();
+    }
+  });
   const routes = {
     GET: [
       "admin/auth/me", "admin/overview", "admin/providers", "admin/providers/id/documents",
